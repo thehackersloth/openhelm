@@ -1,0 +1,82 @@
+# OpenHelm NAS/Storage Node Packages
+
+# Samba file sharing
+samba
+samba-common-bin
+smbclient
+
+# NFS file sharing
+nfs-kernel-server
+nfs-common
+
+# InfluxDB time series database
+influxdb2
+influxdb2-cli
+
+# Grafana visualization
+grafana
+
+# PostgreSQL (for metadata, Signal K history)
+postgresql
+postgresql-contrib
+libpq-dev
+
+# SQLite (lightweight database)
+sqlite3
+libsqlite3-dev
+
+# Redis (caching and pub/sub)
+redis-server
+redis-tools
+
+# USB storage support
+udisks2
+usbmount
+exfat-fuse
+exfat-utils
+ntfs-3g
+hfsplus
+hfsprogs
+
+# Disk management
+mdadm
+lvm2
+smartmontools
+hdparm
+sdparm
+parted
+gdisk
+
+# Filesystem tools
+e2fsprogs
+xfsprogs
+btrfs-progs
+dosfstools
+
+# Backup tools
+rsync
+borgbackup
+rclone
+
+# Data synchronization
+syncthing
+
+# Media server (optional)
+minidlna
+
+# Download tools
+aria2
+youtube-dl
+
+# Compression
+pigz
+pbzip2
+lz4
+zstd
+
+# Archive tools
+rar
+unrar-free
+
+# Monitoring
+prometheus-node-exporter

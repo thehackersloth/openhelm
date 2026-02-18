@@ -1,0 +1,1040 @@
+openapi: 3.1.0
+info:
+  title: OpenHelm API
+  description: |
+    REST and WebSocket API for the OpenHelm marine computing cluster.
+
+    OpenHelm provides real-time navigation, monitoring, and control interfaces
+    for sailboat systems including navigation, power management, communications,
+    and safety features.
+
+    ## Connection Types
+
+    - **REST API**: Standard HTTP endpoints for configuration and state queries
+    - **WebSocket**: Real-time streaming for sensor data and events
+    - **Signal K**: Industry-standard marine data protocol integration
+    - **MQTT**: Internal message bus for inter-component communication
+
+    ## Authentication
+
+    Most endpoints require authentication via Bearer token or session cookie.
+
+  version: 1.0.0
+  contact:
+    name: OpenHelm Project
+    url: https://github.com/openhelm/openhelm
+  license:
+    name: CERN-OHL-S-2.0
+    url: https://ohwr.org/cern_ohl_s_v2.txt
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: http://openhelm.local:3000
+    description: Local network (mDNS)
+
+tags:
+  - name: Navigation
+    description: Position, course, speed, and route data
+  - name: Weather
+    description: Weather data, forecasts, and routing
+  - name: Power
+    description: Battery, solar, and electrical system monitoring
+  - name: Communications
+    description: VHF radio, satellite, and Winlink email
+  - name: Safety
+    description: MOB, alarms, and emergency systems
+  - name: Ship
+    description: Vessel systems, tanks, and engine monitoring
+  - name: System
+    description: Cluster health, configuration, and status
+
+paths:
+  /api/v1/navigation/position:
+    get:
+      tags: [Navigation]
+      summary: Get current position
+      description: Returns the current GPS position with accuracy and source information
+      responses:
+        '200':
+          description: Current position
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Position'
+              example:
+                latitude: 41.5236
+                longitude: -70.6711
+                altitude: 2.5
+                accuracy: 3.2
+                source: gps
+                timestamp: "2024-01-15T14:30:00Z"
+
+  /api/v1/navigation/course:
+    get:
+      tags: [Navigation]
+      summary: Get course and speed
+      responses:
+        '200':
+          description: Course and speed data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseData'
+
+  /api/v1/navigation/route:
+    get:
+      tags: [Navigation]
+      summary: Get active route
+      responses:
+        '200':
+          description: Active route with waypoints
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Route'
+    post:
+      tags: [Navigation]
+      summary: Set active route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Route'
+      responses:
+        '201':
+          description: Route activated
+
+  /api/v1/navigation/anchor:
+    get:
+      tags: [Navigation]
+      summary: Get anchor watch status
+      responses:
+        '200':
+          description: Anchor watch configuration and status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnchorWatch'
+    post:
+      tags: [Navigation]
+      summary: Set anchor watch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnchorWatchConfig'
+      responses:
+        '201':
+          description: Anchor watch activated
+
+  /api/v1/weather/current:
+    get:
+      tags: [Weather]
+      summary: Get current weather conditions
+      responses:
+        '200':
+          description: Current weather from onboard sensors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherConditions'
+
+  /api/v1/weather/forecast:
+    get:
+      tags: [Weather]
+      summary: Get weather forecast
+      parameters:
+        - name: hours
+          in: query
+          schema:
+            type: integer
+            default: 72
+        - name: source
+          in: query
+          schema:
+            type: string
+            enum: [gfs, ecmwf, nam]
+      responses:
+        '200':
+          description: Weather forecast data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WeatherForecast'
+
+  /api/v1/weather/grib:
+    post:
+      tags: [Weather]
+      summary: Request GRIB file download
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GribRequest'
+      responses:
+        '202':
+          description: GRIB request queued
+
+  /api/v1/weather/routing:
+    post:
+      tags: [Weather]
+      summary: Calculate optimal weather route
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutingRequest'
+      responses:
+        '200':
+          description: Calculated routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WeatherRoute'
+
+  /api/v1/weather/tides:
+    get:
+      tags: [Weather]
+      summary: Get tide predictions
+      parameters:
+        - name: station
+          in: query
+          schema:
+            type: string
+        - name: days
+          in: query
+          schema:
+            type: integer
+            default: 7
+      responses:
+        '200':
+          description: Tide predictions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TidePredictions'
+
+  /api/v1/power/batteries:
+    get:
+      tags: [Power]
+      summary: Get battery bank status
+      responses:
+        '200':
+          description: All battery banks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Battery'
+
+  /api/v1/power/solar:
+    get:
+      tags: [Power]
+      summary: Get solar panel status
+      responses:
+        '200':
+          description: Solar panel data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SolarPanel'
+
+  /api/v1/power/loads:
+    get:
+      tags: [Power]
+      summary: Get electrical loads
+      responses:
+        '200':
+          description: All electrical loads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Load'
+
+  /api/v1/power/loads/{loadId}:
+    patch:
+      tags: [Power]
+      summary: Toggle load on/off
+      parameters:
+        - name: loadId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+      responses:
+        '200':
+          description: Load updated
+
+  /api/v1/power/budget:
+    get:
+      tags: [Power]
+      summary: Get power budget calculation
+      responses:
+        '200':
+          description: Power budget with remaining time estimates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PowerBudget'
+
+  /api/v1/comms/radio/status:
+    get:
+      tags: [Communications]
+      summary: Get VHF radio status
+      responses:
+        '200':
+          description: Radio status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RadioStatus'
+
+  /api/v1/comms/radio/channel:
+    post:
+      tags: [Communications]
+      summary: Set VHF channel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                channel:
+                  type: integer
+      responses:
+        '200':
+          description: Channel set
+
+  /api/v1/comms/satellite/status:
+    get:
+      tags: [Communications]
+      summary: Get satellite device status
+      responses:
+        '200':
+          description: Satellite status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SatcomStatus'
+
+  /api/v1/comms/satellite/messages:
+    get:
+      tags: [Communications]
+      summary: Get satellite messages
+      responses:
+        '200':
+          description: Message list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SatMessage'
+    post:
+      tags: [Communications]
+      summary: Send satellite message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewSatMessage'
+      responses:
+        '202':
+          description: Message queued
+
+  /api/v1/comms/winlink/status:
+    get:
+      tags: [Communications]
+      summary: Get Winlink status
+      responses:
+        '200':
+          description: Winlink status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WinlinkStatus'
+
+  /api/v1/comms/winlink/emails:
+    get:
+      tags: [Communications]
+      summary: Get Winlink emails
+      responses:
+        '200':
+          description: Email list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Email'
+    post:
+      tags: [Communications]
+      summary: Queue email for sending
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewEmail'
+      responses:
+        '202':
+          description: Email queued
+
+  /api/v1/safety/mob:
+    get:
+      tags: [Safety]
+      summary: Get MOB status
+      responses:
+        '200':
+          description: MOB status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobStatus'
+    post:
+      tags: [Safety]
+      summary: Trigger MOB event
+      responses:
+        '201':
+          description: MOB event created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobEvent'
+    delete:
+      tags: [Safety]
+      summary: Cancel MOB event
+      responses:
+        '200':
+          description: MOB cancelled
+
+  /api/v1/safety/alarms:
+    get:
+      tags: [Safety]
+      summary: Get active alarms
+      responses:
+        '200':
+          description: Active alarms
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Alarm'
+
+  /api/v1/ship/tanks:
+    get:
+      tags: [Ship]
+      summary: Get tank levels
+      responses:
+        '200':
+          description: All tank levels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Tank'
+
+  /api/v1/ship/engine:
+    get:
+      tags: [Ship]
+      summary: Get engine status
+      responses:
+        '200':
+          description: Engine data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EngineStatus'
+
+  /api/v1/system/status:
+    get:
+      tags: [System]
+      summary: Get cluster health status
+      responses:
+        '200':
+          description: System status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+
+  /api/v1/system/nodes:
+    get:
+      tags: [System]
+      summary: Get cluster node status
+      responses:
+        '200':
+          description: Node status
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NodeStatus'
+
+components:
+  schemas:
+    Position:
+      type: object
+      properties:
+        latitude:
+          type: number
+          format: double
+        longitude:
+          type: number
+          format: double
+        altitude:
+          type: number
+        accuracy:
+          type: number
+        source:
+          type: string
+          enum: [gps, ais, manual]
+        timestamp:
+          type: string
+          format: date-time
+
+    CourseData:
+      type: object
+      properties:
+        speedOverGround:
+          type: number
+          description: Speed in m/s
+        courseOverGround:
+          type: number
+          description: Course in radians
+        headingTrue:
+          type: number
+          description: Heading in radians
+        headingMagnetic:
+          type: number
+        speedThroughWater:
+          type: number
+        timestamp:
+          type: string
+          format: date-time
+
+    Route:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        waypoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Waypoint'
+
+    Waypoint:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        position:
+          $ref: '#/components/schemas/Position'
+        eta:
+          type: string
+          format: date-time
+
+    AnchorWatch:
+      type: object
+      properties:
+        active:
+          type: boolean
+        position:
+          $ref: '#/components/schemas/Position'
+        radius:
+          type: number
+          description: Watch radius in meters
+        currentDistance:
+          type: number
+        alarm:
+          type: boolean
+
+    AnchorWatchConfig:
+      type: object
+      properties:
+        radius:
+          type: number
+        position:
+          $ref: '#/components/schemas/Position'
+
+    WeatherConditions:
+      type: object
+      properties:
+        windSpeed:
+          type: number
+          description: Apparent wind speed in m/s
+        windAngle:
+          type: number
+          description: Apparent wind angle in radians
+        trueWindSpeed:
+          type: number
+        trueWindAngle:
+          type: number
+        pressure:
+          type: number
+          description: Barometric pressure in Pa
+        temperature:
+          type: number
+          description: Air temperature in K
+        humidity:
+          type: number
+          description: Relative humidity 0-1
+        timestamp:
+          type: string
+          format: date-time
+
+    WeatherForecast:
+      type: object
+      properties:
+        model:
+          type: string
+        runTime:
+          type: string
+          format: date-time
+        forecasts:
+          type: array
+          items:
+            type: object
+            properties:
+              time:
+                type: string
+                format: date-time
+              windSpeed:
+                type: number
+              windDirection:
+                type: number
+              waveHeight:
+                type: number
+              pressure:
+                type: number
+
+    GribRequest:
+      type: object
+      properties:
+        bounds:
+          type: object
+          properties:
+            north:
+              type: number
+            south:
+              type: number
+            east:
+              type: number
+            west:
+              type: number
+        model:
+          type: string
+          enum: [gfs, ecmwf]
+        parameters:
+          type: array
+          items:
+            type: string
+            enum: [wind, waves, pressure, precipitation]
+
+    RoutingRequest:
+      type: object
+      properties:
+        departure:
+          $ref: '#/components/schemas/Position'
+        destination:
+          $ref: '#/components/schemas/Position'
+        departureTime:
+          type: string
+          format: date-time
+        maxWaveHeight:
+          type: number
+        maxWindSpeed:
+          type: number
+        preferredTWA:
+          type: object
+          properties:
+            min:
+              type: number
+            max:
+              type: number
+
+    WeatherRoute:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        distance:
+          type: number
+        duration:
+          type: number
+        arrivalTime:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [optimal, caution, avoid]
+        points:
+          type: array
+          items:
+            type: object
+
+    TidePredictions:
+      type: object
+      properties:
+        station:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+        events:
+          type: array
+          items:
+            type: object
+            properties:
+              time:
+                type: string
+                format: date-time
+              type:
+                type: string
+                enum: [high, low]
+              height:
+                type: number
+
+    Battery:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        voltage:
+          type: number
+        current:
+          type: number
+        capacity:
+          type: number
+          description: State of charge 0-100
+        temperature:
+          type: number
+        state:
+          type: string
+          enum: [charging, discharging, idle]
+
+    SolarPanel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        watts:
+          type: number
+        voltage:
+          type: number
+        current:
+          type: number
+
+    Load:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        watts:
+          type: number
+        enabled:
+          type: boolean
+        priority:
+          type: string
+          enum: [critical, normal, low]
+
+    PowerBudget:
+      type: object
+      properties:
+        totalSolarWatts:
+          type: number
+        totalLoadWatts:
+          type: number
+        netWatts:
+          type: number
+        batteryAmpHours:
+          type: number
+        hoursRemaining:
+          type: number
+
+    RadioStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        channel:
+          type: integer
+        frequency:
+          type: number
+        power:
+          type: string
+          enum: [high, low]
+        mode:
+          type: string
+          enum: [rx, tx, standby]
+        squelch:
+          type: integer
+        dscEnabled:
+          type: boolean
+        mmsi:
+          type: string
+
+    SatcomStatus:
+      type: object
+      properties:
+        provider:
+          type: string
+          enum: [iridium, inreach, isatphone]
+        connected:
+          type: boolean
+        signalStrength:
+          type: integer
+        batteryLevel:
+          type: integer
+        credits:
+          type: integer
+        lastSync:
+          type: string
+          format: date-time
+
+    SatMessage:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [inbound, outbound]
+        from:
+          type: string
+        to:
+          type: string
+        text:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [sent, delivered, pending, failed]
+
+    NewSatMessage:
+      type: object
+      required: [to, text]
+      properties:
+        to:
+          type: string
+        text:
+          type: string
+
+    WinlinkStatus:
+      type: object
+      properties:
+        callsign:
+          type: string
+        connected:
+          type: boolean
+        lastCheck:
+          type: string
+          format: date-time
+        pendingOutbound:
+          type: integer
+        mode:
+          type: string
+          enum: [idle, connecting, sending, receiving]
+
+    Email:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [inbound, outbound]
+        from:
+          type: string
+        to:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [sent, delivered, pending, draft, failed]
+
+    NewEmail:
+      type: object
+      required: [to, subject]
+      properties:
+        to:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+
+    MobStatus:
+      type: object
+      properties:
+        active:
+          type: boolean
+        event:
+          $ref: '#/components/schemas/MobEvent'
+
+    MobEvent:
+      type: object
+      properties:
+        id:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        position:
+          $ref: '#/components/schemas/Position'
+        bearing:
+          type: number
+        distance:
+          type: number
+        status:
+          type: string
+          enum: [active, rescued, cancelled]
+
+    Alarm:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        severity:
+          type: string
+          enum: [warning, alert, emergency]
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        acknowledged:
+          type: boolean
+
+    Tank:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [water, fuel, holding, lpg]
+        level:
+          type: number
+          description: Fill percentage 0-100
+        capacity:
+          type: number
+        unit:
+          type: string
+
+    EngineStatus:
+      type: object
+      properties:
+        rpm:
+          type: number
+        coolantTemperature:
+          type: number
+        oilPressure:
+          type: number
+        hours:
+          type: number
+        fuelRate:
+          type: number
+        running:
+          type: boolean
+
+    SystemStatus:
+      type: object
+      properties:
+        healthy:
+          type: boolean
+        uptime:
+          type: integer
+        nodeCount:
+          type: integer
+        warnings:
+          type: array
+          items:
+            type: string
+
+    NodeStatus:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [master, worker]
+        status:
+          type: string
+          enum: [ready, notready, unknown]
+        cpuPercent:
+          type: number
+        memoryPercent:
+          type: number
+        temperature:
+          type: number
+        diskPercent:
+          type: number
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: session
+
+security:
+  - bearerAuth: []
+  - cookieAuth: []

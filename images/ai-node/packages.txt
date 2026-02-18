@@ -1,0 +1,99 @@
+# OpenHelm AI Processing Node Packages
+
+# Video processing
+ffmpeg
+libavcodec-dev
+libavformat-dev
+libswscale-dev
+libv4l-dev
+v4l-utils
+
+# OpenCV
+python3-opencv
+libopencv-dev
+
+# Camera support
+libcamera-apps
+libcamera-dev
+python3-picamera2
+
+# Image processing
+imagemagick
+python3-pil
+libjpeg-dev
+libpng-dev
+libtiff-dev
+
+# Machine learning frameworks
+python3-numpy
+python3-scipy
+python3-matplotlib
+python3-pandas
+python3-sklearn
+
+# TensorFlow Lite
+python3-tflite-runtime
+
+# ONNX runtime
+python3-onnxruntime
+
+# Hailo AI accelerator support
+# Note: Hailo packages require their repository to be added
+# These are placeholder names - actual package names may vary
+# hailo-rt
+# hailo-firmware
+# hailo-pcie-driver
+
+# Coral TPU support (alternative AI accelerator)
+# libedgetpu1-std
+# python3-pycoral
+
+# GPU support
+mesa-utils
+libgl1-mesa-dev
+libgles2-mesa-dev
+
+# Video streaming
+gstreamer1.0-tools
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+python3-gst-1.0
+
+# Web streaming
+python3-flask
+python3-flask-socketio
+python3-eventlet
+
+# RTSP server
+rtsp-simple-server
+
+# Object detection models
+# Downloaded separately - not packages
+
+# AIS decoding
+rtl-sdr
+librtlsdr-dev
+gnuradio
+
+# Audio processing (for VHF monitoring)
+sox
+libsox-dev
+python3-pyaudio
+portaudio19-dev
+
+# Additional Python packages
+python3-aiohttp
+python3-websockets
+python3-paho-mqtt
+
+# Development tools
+python3-pip
+python3-venv
+python3-dev
+
+# Jupyter for development/testing
+jupyter-notebook
+python3-ipykernel

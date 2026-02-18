@@ -1,0 +1,7 @@
+# OpenHelm WiFi AP DHCPCD Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# WiFi interface static IP for AP mode
+interface {{ wifi_interface | default('wlan0') }}
+static ip_address={{ ansible_host }}/24
+nohook wpa_supplicant

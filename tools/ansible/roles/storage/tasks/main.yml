@@ -1,0 +1,341 @@
+---
+# OpenHelm Storage Role - Tasks
+# Configures storage node with Samba, InfluxDB, Grafana, and backups
+
+# =============================================================================
+# Set node services for validation
+# =============================================================================
+
+- name: Set storage node services
+  ansible.builtin.set_fact:
+    node_services:
+      - smbd
+      - influxdb
+      - grafana-server
+
+# =============================================================================
+# Storage Firewall Rules
+# =============================================================================
+
+- name: Allow storage ports through firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall.storage_ports }}"
+  tags:
+    - firewall
+
+# =============================================================================
+# Storage Mount Points
+# =============================================================================
+
+- name: Create data mount directory
+  ansible.builtin.file:
+    path: "{{ data_mount }}"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - storage
+
+- name: Create backup mount directory
+  ansible.builtin.file:
+    path: "{{ backup_mount }}"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - storage
+
+- name: Create shared directories
+  ansible.builtin.file:
+    path: "{{ data_mount }}/{{ item }}"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0775'
+  loop:
+    - charts
+    - logs
+    - waypoints
+    - media
+    - documents
+    - signalk
+  tags:
+    - storage
+
+# =============================================================================
+# Samba File Sharing
+# =============================================================================
+
+- name: Install Samba
+  ansible.builtin.apt:
+    name:
+      - samba
+      - samba-common-bin
+    state: present
+  tags:
+    - samba
+
+- name: Configure Samba
+  ansible.builtin.template:
+    src: smb.conf.j2
+    dest: /etc/samba/smb.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart samba
+  tags:
+    - samba
+
+- name: Create Samba user
+  ansible.builtin.shell: |
+    (echo "{{ samba_password | default('openhelm') }}"; echo "{{ samba_password | default('openhelm') }}") | smbpasswd -a {{ openhelm_user.name }}
+  args:
+    creates: /var/lib/samba/private/passdb.tdb
+  no_log: true
+  tags:
+    - samba
+
+- name: Enable Samba user
+  ansible.builtin.command: smbpasswd -e {{ openhelm_user.name }}
+  changed_when: false
+  tags:
+    - samba
+
+- name: Enable and start Samba services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - smbd
+    - nmbd
+  tags:
+    - samba
+
+# =============================================================================
+# InfluxDB Time-Series Database
+# =============================================================================
+
+- name: Add InfluxDB repository key
+  ansible.builtin.apt_key:
+    url: https://repos.influxdata.com/influxdata-archive_compat.key
+    state: present
+  tags:
+    - influxdb
+
+- name: Add InfluxDB repository
+  ansible.builtin.apt_repository:
+    repo: "deb https://repos.influxdata.com/debian stable main"
+    state: present
+    filename: influxdb
+  tags:
+    - influxdb
+
+- name: Install InfluxDB
+  ansible.builtin.apt:
+    name: influxdb
+    state: present
+    update_cache: true
+  tags:
+    - influxdb
+
+- name: Configure InfluxDB
+  ansible.builtin.template:
+    src: influxdb.conf.j2
+    dest: /etc/influxdb/influxdb.conf
+    owner: influxdb
+    group: influxdb
+    mode: '0644'
+  notify: Restart influxdb
+  tags:
+    - influxdb
+
+- name: Enable and start InfluxDB
+  ansible.builtin.systemd:
+    name: influxdb
+    enabled: true
+    state: started
+  tags:
+    - influxdb
+
+- name: Wait for InfluxDB to start
+  ansible.builtin.wait_for:
+    port: "{{ influxdb.port }}"
+    timeout: 30
+  tags:
+    - influxdb
+
+- name: Create InfluxDB database
+  ansible.builtin.command: influx -execute "CREATE DATABASE {{ influxdb.database }}"
+  register: db_create
+  changed_when: "'database already exists' not in db_create.stderr"
+  failed_when: false
+  tags:
+    - influxdb
+
+- name: Create InfluxDB retention policy
+  ansible.builtin.command: >
+    influx -execute "CREATE RETENTION POLICY {{ influxdb.retention_policy }}
+    ON {{ influxdb.database }}
+    DURATION {{ influxdb.retention_duration }}
+    REPLICATION 1 DEFAULT"
+  register: rp_create
+  changed_when: "'retention policy already exists' not in rp_create.stderr"
+  failed_when: false
+  tags:
+    - influxdb
+
+# =============================================================================
+# Grafana Visualization
+# =============================================================================
+
+- name: Add Grafana repository key
+  ansible.builtin.apt_key:
+    url: https://apt.grafana.com/gpg.key
+    state: present
+  tags:
+    - grafana
+
+- name: Add Grafana repository
+  ansible.builtin.apt_repository:
+    repo: "deb https://apt.grafana.com stable main"
+    state: present
+    filename: grafana
+  tags:
+    - grafana
+
+- name: Install Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: true
+  tags:
+    - grafana
+
+- name: Configure Grafana
+  ansible.builtin.template:
+    src: grafana.ini.j2
+    dest: /etc/grafana/grafana.ini
+    owner: grafana
+    group: grafana
+    mode: '0640'
+  notify: Restart grafana
+  tags:
+    - grafana
+
+- name: Create Grafana provisioning directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: grafana
+    group: grafana
+    mode: '0755'
+  loop:
+    - /etc/grafana/provisioning/datasources
+    - /etc/grafana/provisioning/dashboards
+    - /var/lib/grafana/dashboards
+  tags:
+    - grafana
+
+- name: Configure Grafana InfluxDB datasource
+  ansible.builtin.template:
+    src: grafana-datasource.yml.j2
+    dest: /etc/grafana/provisioning/datasources/influxdb.yml
+    owner: grafana
+    group: grafana
+    mode: '0640'
+  notify: Restart grafana
+  tags:
+    - grafana
+
+- name: Configure Grafana dashboard provisioning
+  ansible.builtin.template:
+    src: grafana-dashboards.yml.j2
+    dest: /etc/grafana/provisioning/dashboards/openhelm.yml
+    owner: grafana
+    group: grafana
+    mode: '0640'
+  notify: Restart grafana
+  tags:
+    - grafana
+
+- name: Enable and start Grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    enabled: true
+    state: started
+  tags:
+    - grafana
+
+# =============================================================================
+# Backup Scripts
+# =============================================================================
+
+- name: Create backup scripts directory
+  ansible.builtin.file:
+    path: /opt/openhelm/scripts/backup
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - backup
+
+- name: Install backup script
+  ansible.builtin.template:
+    src: backup-cluster.sh.j2
+    dest: /opt/openhelm/scripts/backup/backup-cluster.sh
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - backup
+
+- name: Install InfluxDB backup script
+  ansible.builtin.template:
+    src: backup-influxdb.sh.j2
+    dest: /opt/openhelm/scripts/backup/backup-influxdb.sh
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - backup
+
+- name: Configure backup cron job
+  ansible.builtin.cron:
+    name: "OpenHelm cluster backup"
+    minute: "0"
+    hour: "3"
+    job: "/opt/openhelm/scripts/backup/backup-cluster.sh >> /var/log/openhelm-backup.log 2>&1"
+    user: root
+  when: backup.enabled | default(true)
+  tags:
+    - backup
+
+- name: Configure InfluxDB backup cron job
+  ansible.builtin.cron:
+    name: "InfluxDB backup"
+    minute: "30"
+    hour: "3"
+    job: "/opt/openhelm/scripts/backup/backup-influxdb.sh >> /var/log/influxdb-backup.log 2>&1"
+    user: root
+  when: backup.enabled | default(true)
+  tags:
+    - backup
+
+- name: Configure backup cleanup cron job
+  ansible.builtin.cron:
+    name: "Cleanup old backups"
+    minute: "0"
+    hour: "4"
+    job: "find {{ backup_mount }} -type f -mtime +{{ backup.retention_days }} -delete"
+    user: root
+  when: backup.enabled | default(true)
+  tags:
+    - backup

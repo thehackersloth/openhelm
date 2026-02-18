@@ -1,0 +1,71 @@
+#!/bin/bash
+# OpenHelm Cluster Backup Script
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+set -euo pipefail
+
+# Configuration
+BACKUP_DIR="{{ backup_mount }}/cluster"
+DATE=$(date +%Y%m%d_%H%M%S)
+RETENTION_DAYS={{ backup.retention_days }}
+
+# Cluster nodes
+NODES=(
+{% for node_name, node_ip in network.nodes.items() %}
+    "{{ node_ip }}:{{ node_name }}"
+{% endfor %}
+)
+
+# Create backup directory
+mkdir -p "${BACKUP_DIR}"
+
+echo "=== OpenHelm Cluster Backup - ${DATE} ==="
+
+# Backup each node
+for node_entry in "${NODES[@]}"; do
+    IFS=':' read -r node_ip node_name <<< "${node_entry}"
+
+    echo "Backing up ${node_name} (${node_ip})..."
+
+    NODE_BACKUP_DIR="${BACKUP_DIR}/${node_name}/${DATE}"
+    mkdir -p "${NODE_BACKUP_DIR}"
+
+    # Backup configuration files
+    rsync -avz --delete \
+        -e "ssh -o StrictHostKeyChecking=no" \
+        "{{ openhelm_user.name }}@${node_ip}:/etc/" \
+        "${NODE_BACKUP_DIR}/etc/" 2>/dev/null || echo "Warning: Could not backup /etc from ${node_name}"
+
+    # Backup OpenHelm data
+    rsync -avz --delete \
+        -e "ssh -o StrictHostKeyChecking=no" \
+        "{{ openhelm_user.name }}@${node_ip}:/opt/openhelm/" \
+        "${NODE_BACKUP_DIR}/opt_openhelm/" 2>/dev/null || echo "Warning: Could not backup /opt/openhelm from ${node_name}"
+
+    # Backup home directory
+    rsync -avz --delete \
+        -e "ssh -o StrictHostKeyChecking=no" \
+        "{{ openhelm_user.name }}@${node_ip}:/home/{{ openhelm_user.name }}/" \
+        "${NODE_BACKUP_DIR}/home/" 2>/dev/null || echo "Warning: Could not backup home from ${node_name}"
+
+    echo "Completed backup of ${node_name}"
+done
+
+# Compress backup
+echo "Compressing backup..."
+tar -czf "${BACKUP_DIR}/cluster_backup_${DATE}.tar.gz" -C "${BACKUP_DIR}" \
+{% for node_name in network.nodes.keys() %}
+    "{{ node_name }}/${DATE}" \
+{% endfor %}
+    2>/dev/null || true
+
+# Remove uncompressed backup directories
+{% for node_name in network.nodes.keys() %}
+rm -rf "${BACKUP_DIR}/{{ node_name }}/${DATE}"
+{% endfor %}
+
+# Cleanup old backups
+echo "Cleaning up backups older than ${RETENTION_DAYS} days..."
+find "${BACKUP_DIR}" -name "cluster_backup_*.tar.gz" -mtime +${RETENTION_DAYS} -delete
+
+echo "=== Backup complete ==="

@@ -1,0 +1,82 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openhelm"
+version = "0.1.0"
+description = "OpenHelm marine computing cluster core library"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "OpenHelm Contributors"}
+]
+keywords = ["marine", "boat", "navigation", "raspberry-pi", "nmea", "signal-k"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: System :: Hardware",
+]
+
+dependencies = [
+    "paho-mqtt>=1.6.0",
+    "requests>=2.28.0",
+    "websocket-client>=1.4.0",
+    "pyyaml>=6.0",
+    "smbus2>=0.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "black>=23.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0",
+]
+sensors = [
+    "adafruit-circuitpython-bno08x>=1.0.0",
+    "adafruit-circuitpython-ds3231>=2.0.0",
+    "adafruit-circuitpython-ina3221>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/openhelm/openhelm"
+Documentation = "https://github.com/openhelm/openhelm/docs"
+Repository = "https://github.com/openhelm/openhelm"
+Issues = "https://github.com/openhelm/openhelm/issues"
+
+[project.scripts]
+openhelm-sensor = "openhelm.cli:sensor_main"
+openhelm-status = "openhelm.cli:status_main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["openhelm*"]
+
+[tool.black]
+line-length = 88
+target-version = ["py39", "py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 88
+select = ["E", "F", "W", "I", "N", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=openhelm"

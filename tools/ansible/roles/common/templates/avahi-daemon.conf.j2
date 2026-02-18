@@ -1,0 +1,32 @@
+# OpenHelm Avahi Daemon Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+[server]
+host-name={{ node_hostname }}
+domain-name={{ cluster_domain }}
+use-ipv4=yes
+use-ipv6=no
+allow-interfaces=eth0
+deny-interfaces=
+enable-dbus=yes
+disallow-other-stacks=yes
+
+[wide-area]
+enable-wide-area=no
+
+[publish]
+publish-addresses={{ avahi.publish_addresses | lower }}
+publish-hinfo=yes
+publish-workstation={{ avahi.publish_workstation | lower }}
+publish-domain=yes
+
+[reflector]
+enable-reflector=no
+
+[rlimits]
+rlimit-core=0
+rlimit-data=4194304
+rlimit-fsize=0
+rlimit-nofile=768
+rlimit-stack=4194304
+rlimit-nproc=3

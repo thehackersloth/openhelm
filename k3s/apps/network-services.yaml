@@ -1,0 +1,222 @@
+---
+# MQTT Broker - Pinned to network-pi node
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mosquitto
+  namespace: openhelm
+  labels:
+    app: mosquitto
+    openhelm.io/component: network
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mosquitto
+  template:
+    metadata:
+      labels:
+        app: mosquitto
+    spec:
+      nodeSelector:
+        openhelm.io/role: network
+      containers:
+        - name: mosquitto
+          image: eclipse-mosquitto:2
+          ports:
+            - containerPort: 1883
+              name: mqtt
+            - containerPort: 9001
+              name: websocket
+          volumeMounts:
+            - name: config
+              mountPath: /mosquitto/config
+            - name: data
+              mountPath: /mosquitto/data
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+      volumes:
+        - name: config
+          configMap:
+            name: mosquitto-config
+        - name: data
+          emptyDir: {}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mosquitto-config
+  namespace: openhelm
+data:
+  mosquitto.conf: |
+    listener 1883
+    listener 9001
+    protocol websockets
+    allow_anonymous true
+    persistence true
+    persistence_location /mosquitto/data/
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mosquitto
+  namespace: openhelm
+spec:
+  selector:
+    app: mosquitto
+  ports:
+    - name: mqtt
+      port: 1883
+      targetPort: 1883
+    - name: websocket
+      port: 9001
+      targetPort: 9001
+---
+# Squid Caching Proxy - Reduces Starlink usage
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: squid-proxy
+  namespace: openhelm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: squid-proxy
+  template:
+    metadata:
+      labels:
+        app: squid-proxy
+    spec:
+      nodeSelector:
+        openhelm.io/role: network
+      containers:
+        - name: squid
+          image: ubuntu/squid:latest
+          ports:
+            - containerPort: 3128
+          volumeMounts:
+            - name: cache
+              mountPath: /var/spool/squid
+            - name: config
+              mountPath: /etc/squid/squid.conf
+              subPath: squid.conf
+          resources:
+            requests:
+              memory: "256Mi"
+            limits:
+              memory: "1Gi"
+      volumes:
+        - name: cache
+          emptyDir:
+            sizeLimit: 5Gi
+        - name: config
+          configMap:
+            name: squid-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: squid-config
+  namespace: openhelm
+data:
+  squid.conf: |
+    http_port 3128
+
+    # Cache GRIB files aggressively
+    refresh_pattern -i \.grb$ 10080 90% 43200
+    refresh_pattern -i \.grib2$ 10080 90% 43200
+
+    # Cache chart tiles
+    refresh_pattern -i /tiles/ 43200 90% 129600
+
+    # Cache package updates
+    refresh_pattern -i \.deb$ 10080 100% 43200
+
+    # Large cache for offshore
+    cache_dir ufs /var/spool/squid 5000 16 256
+    maximum_object_size 500 MB
+
+    # Allow local network
+    acl localnet src 10.0.0.0/8
+    acl localnet src 172.16.0.0/12
+    acl localnet src 192.168.0.0/16
+    http_access allow localnet
+    http_access deny all
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: squid-proxy
+  namespace: openhelm
+spec:
+  selector:
+    app: squid-proxy
+  ports:
+    - port: 3128
+      targetPort: 3128
+---
+# CoreDNS with local caching
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: coredns-cache
+  namespace: openhelm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: coredns-cache
+  template:
+    metadata:
+      labels:
+        app: coredns-cache
+    spec:
+      nodeSelector:
+        openhelm.io/role: network
+      containers:
+        - name: coredns
+          image: coredns/coredns:latest
+          args: ["-conf", "/etc/coredns/Corefile"]
+          ports:
+            - containerPort: 53
+              protocol: UDP
+            - containerPort: 53
+              protocol: TCP
+          volumeMounts:
+            - name: config
+              mountPath: /etc/coredns
+      volumes:
+        - name: config
+          configMap:
+            name: coredns-config
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-config
+  namespace: openhelm
+data:
+  Corefile: |
+    .:53 {
+        forward . 8.8.8.8 1.1.1.1
+        cache 3600
+        log
+        errors
+    }
+
+    openhelm.local:53 {
+        hosts {
+            192.168.4.1  dashboard.openhelm.local
+            192.168.4.1  signalk.openhelm.local
+            192.168.4.1  media.openhelm.local
+            192.168.4.1  charts.openhelm.local
+            fallthrough
+        }
+        log
+    }

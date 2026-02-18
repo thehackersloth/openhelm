@@ -1,0 +1,31 @@
+---
+# OpenHelm AI Role - Handlers
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Reload udev
+  ansible.builtin.command: udevadm control --reload-rules
+  changed_when: true
+
+- name: Restart hailo
+  ansible.builtin.systemd:
+    name: hailort
+    state: restarted
+  failed_when: false
+
+- name: Restart camera
+  ansible.builtin.systemd:
+    name: openhelm-camera
+    state: restarted
+
+- name: Restart voice
+  ansible.builtin.systemd:
+    name: openhelm-voice
+    state: restarted
+
+- name: Restart ai-api
+  ansible.builtin.systemd:
+    name: openhelm-ai
+    state: restarted

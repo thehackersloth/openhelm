@@ -1,0 +1,11 @@
+# OpenHelm Hailo Device Rules
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Hailo-8 AI accelerator
+SUBSYSTEM=="hailo", MODE="0666", GROUP="video"
+
+# USB Hailo devices
+SUBSYSTEM=="usb", ATTR{idVendor}=="2d50", MODE="0666", GROUP="video"
+
+# PCIe Hailo devices
+KERNEL=="hailo*", MODE="0666", GROUP="video"

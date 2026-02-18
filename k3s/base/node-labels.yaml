@@ -1,0 +1,75 @@
+---
+# Node Labels and Taints for Workload Pinning
+#
+# Apply these labels to nodes after k3s installation:
+#   kubectl label node nav-pi openhelm.io/role=navigation
+#   kubectl label node ai-pi openhelm.io/role=ai openhelm.io/gpu=hailo-8l
+#   kubectl label node storage-pi openhelm.io/role=storage
+#   kubectl label node network-pi openhelm.io/role=network
+#
+# Taints for dedicated workloads:
+#   kubectl taint node ai-pi gpu=hailo:NoSchedule
+#   kubectl taint node storage-pi storage=ssd:PreferNoSchedule
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-topology
+  namespace: openhelm-system
+data:
+  topology.yaml: |
+    cluster:
+      name: openhelm-sailing
+      nodes:
+        - name: nav-pi
+          role: navigation
+          hardware:
+            model: "Raspberry Pi 5 8GB"
+            hat: "Marine HAT v1.0"
+          workloads:
+            - opencpn
+            - signalk
+            - chart-server
+            - autopilot-controller
+
+        - name: ai-pi
+          role: ai
+          hardware:
+            model: "Raspberry Pi 5 8GB"
+            hat: "AI Carrier HAT + Hailo-8L"
+            accelerator: "Hailo-8L (13 TOPS)"
+          workloads:
+            - object-detection
+            - collision-avoidance
+            - camera-inference
+          taints:
+            - key: gpu
+              value: hailo
+              effect: NoSchedule
+
+        - name: storage-pi
+          role: storage
+          hardware:
+            model: "Raspberry Pi 5 8GB"
+            hat: "Storage HAT (SATA/NVMe)"
+            storage: "2x 1TB NVMe RAID1"
+          workloads:
+            - postgresql
+            - minio
+            - jellyfin
+            - syncthing
+            - vdr-storage
+
+        - name: network-pi
+          role: network
+          hardware:
+            model: "Raspberry Pi 5 4GB"
+            hat: "Power HAT v1.0"
+            adapters:
+              - "Long-range WiFi (Alfa AWUS036ACH)"
+              - "Starlink Ethernet"
+          workloads:
+            - mosquitto
+            - network-manager
+            - dns-cache
+            - squid-proxy

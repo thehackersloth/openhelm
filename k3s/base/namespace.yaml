@@ -1,0 +1,31 @@
+---
+# OpenHelm K3s Cluster Configuration
+# Lightweight Kubernetes for Raspberry Pi cluster
+#
+# Cluster Architecture:
+#   - nav-node:     Navigation (OpenCPN, Signal K, charts)
+#   - ai-node:      AI inference (Hailo-8L GPU HAT)
+#   - storage-node: NAS, media, databases
+#   - network-node: WiFi management, MQTT, routing
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openhelm
+  labels:
+    app.kubernetes.io/name: openhelm
+    app.kubernetes.io/part-of: openhelm
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openhelm-system
+  labels:
+    app.kubernetes.io/name: openhelm-system
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: openhelm-media
+  labels:
+    app.kubernetes.io/name: openhelm-media

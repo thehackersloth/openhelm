@@ -1,0 +1,33 @@
+#!/bin/bash
+# OpenHelm InfluxDB Backup Script
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+set -euo pipefail
+
+# Configuration
+BACKUP_DIR="{{ backup_mount }}/influxdb"
+DATE=$(date +%Y%m%d_%H%M%S)
+DATABASE="{{ influxdb.database }}"
+RETENTION_DAYS={{ backup.retention_days }}
+
+# Create backup directory
+mkdir -p "${BACKUP_DIR}"
+
+echo "=== InfluxDB Backup - ${DATE} ==="
+
+# Create portable backup
+influxd backup -portable -database "${DATABASE}" "${BACKUP_DIR}/influxdb_${DATE}"
+
+# Compress backup
+tar -czf "${BACKUP_DIR}/influxdb_backup_${DATE}.tar.gz" \
+    -C "${BACKUP_DIR}" "influxdb_${DATE}"
+
+# Remove uncompressed backup
+rm -rf "${BACKUP_DIR}/influxdb_${DATE}"
+
+# Cleanup old backups
+echo "Cleaning up backups older than ${RETENTION_DAYS} days..."
+find "${BACKUP_DIR}" -name "influxdb_backup_*.tar.gz" -mtime +${RETENTION_DAYS} -delete
+
+echo "=== InfluxDB backup complete ==="
+echo "Backup location: ${BACKUP_DIR}/influxdb_backup_${DATE}.tar.gz"

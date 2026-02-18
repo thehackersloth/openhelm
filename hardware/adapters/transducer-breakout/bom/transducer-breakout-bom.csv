@@ -1,0 +1,219 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Universal Transducer Breakout Adapter v1.0
+# Adapts existing depth/fishfinder transducers to OpenHelm Sonar HAT
+# Supports: Airmar, Garmin, Lowrance/Simrad, Humminbird, Raymarine, Furuno
+# Total BOM cost: ~$35 per adapter type
+
+# ==================== AIRMAR CONNECTORS ====================
+# Airmar transducers are used by most manufacturers (OEM)
+# Blue connectors are most common
+
+# Airmar 7-pin Blue (B60, P66, P79, most common)
+J1,1,Airmar 7-pin Blue Fem,Airmar,33-035-01,N/A,$22.00,Standard depth/temp
+# Pin 1: Transducer + (TX/RX)
+# Pin 2: Transducer - (TX/RX)
+# Pin 3: Temperature +
+# Pin 4: Temperature -
+# Pin 5: Speed + (paddlewheel)
+# Pin 6: Speed - (paddlewheel)
+# Pin 7: Shield
+
+# Airmar 8-pin Blue (B164, B265, high power)
+J2,1,Airmar 8-pin Blue Fem,Airmar,33-037-01,N/A,$25.00,High power CHIRP
+# Pin 1: Low freq + (50kHz)
+# Pin 2: Low freq -
+# Pin 3: High freq + (200kHz)
+# Pin 4: High freq -
+# Pin 5: Temperature +
+# Pin 6: Temperature -
+# Pin 7: Speed +
+# Pin 8: Speed -/Shield
+
+# Airmar 9-pin Blue (TM265LH, TM185HW)
+J3,1,Airmar 9-pin Blue Fem,Airmar,33-039-01,N/A,$28.00,High-wide CHIRP
+# Pin 1: Low freq +
+# Pin 2: Low freq -
+# Pin 3: High freq +
+# Pin 4: High freq -
+# Pin 5: Wide freq +
+# Pin 6: Wide freq -
+# Pin 7: Temperature +
+# Pin 8: Temperature -
+# Pin 9: Shield
+
+# Airmar 10-pin (Mix-n-Match, B175)
+J4,1,Airmar 10-pin Female,Airmar,33-041-01,N/A,$32.00,Mix and match
+# Pin 1-2: Element 1 (50kHz)
+# Pin 3-4: Element 2 (200kHz)
+# Pin 5-6: Element 3 (CHIRP)
+# Pin 7-8: Temperature
+# Pin 9: Speed
+# Pin 10: Shield
+
+# ==================== GARMIN CONNECTORS ====================
+
+# Garmin 4-pin (GT20, GT22, basic)
+J5,1,Garmin 4-pin Female,Garmin,010-12226-00,N/A,$18.00,Basic depth
+# Pin 1: Transducer +
+# Pin 2: Transducer -
+# Pin 3: Temperature
+# Pin 4: Ground
+
+# Garmin 8-pin (GT51, GT52, ClearVu)
+J6,1,Garmin 8-pin Female,Garmin,010-12445-00,N/A,$24.00,ClearVu/SideVu
+# Pin 1: Traditional +
+# Pin 2: Traditional -
+# Pin 3: ClearVu +
+# Pin 4: ClearVu -
+# Pin 5: SideVu +
+# Pin 6: SideVu -
+# Pin 7: Temperature
+# Pin 8: Ground
+
+# Garmin 12-pin (GT54, GT56, all-in-one)
+J7,1,Garmin 12-pin Female,Garmin,010-12724-00,N/A,$28.00,UHD transducer
+# Pin 1-2: Traditional
+# Pin 3-4: ClearVu
+# Pin 5-6: SideVu Low
+# Pin 7-8: SideVu High
+# Pin 9-10: CHIRP
+# Pin 11: Temperature
+# Pin 12: Ground
+
+# ==================== LOWRANCE/SIMRAD/B&G CONNECTORS ====================
+
+# Lowrance 7-pin Blue (same as Airmar blue)
+# Use J1 above - cross-compatible
+
+# Lowrance 9-pin (StructureScan)
+J8,1,Lowrance 9-pin Female,Navico,000-11010-001,N/A,$26.00,StructureScan
+# Pin 1-2: DownScan
+# Pin 3-4: SideScan Left
+# Pin 5-6: SideScan Right
+# Pin 7: Temperature
+# Pin 8: Ground
+# Pin 9: Shield
+
+# Simrad/B&G 9-pin (ForwardScan)
+J9,1,Simrad 9-pin Female,Navico,000-12568-001,N/A,$28.00,ForwardScan
+# Similar to Lowrance 9-pin
+
+# ==================== HUMMINBIRD CONNECTORS ====================
+
+# Humminbird 7-pin (standard)
+J10,1,Humminbird 7-pin Fem,Humminbird,710198-1,N/A,$22.00,Standard
+# Pin 1: Transducer +
+# Pin 2: Transducer -
+# Pin 3: Temperature +
+# Pin 4: Temperature -
+# Pin 5: Speed +
+# Pin 6: Speed -
+# Pin 7: Shield
+
+# Humminbird 10-pin (MEGA imaging)
+J11,1,Humminbird 10-pin Fem,Humminbird,710244-1,N/A,$28.00,MEGA DI/SI
+# Pin 1-2: 2D sonar
+# Pin 3-4: Down imaging
+# Pin 5-6: Side imaging L
+# Pin 7-8: Side imaging R
+# Pin 9: Temperature
+# Pin 10: Ground
+
+# Humminbird 14-pin (MEGA 360)
+J12,1,Humminbird 14-pin Fem,Humminbird,710276-1,N/A,$35.00,MEGA 360
+# Complex array - multiple elements
+
+# ==================== RAYMARINE CONNECTORS ====================
+
+# Raymarine 7-pin (ST60, older)
+J13,1,Raymarine 7-pin Female,Raymarine,A06043,N/A,$24.00,ST60 series
+# Pin 1: Transducer +
+# Pin 2: Transducer -
+# Pin 3: Temperature +
+# Pin 4: Temperature -
+# Pin 5: Speed +
+# Pin 6: Speed -
+# Pin 7: Shield
+
+# Raymarine 9-pin (RV-100/200)
+J14,1,Raymarine 9-pin Female,Raymarine,A80466,N/A,$28.00,RealVision
+# Pin 1-2: 2D
+# Pin 3-4: DownVision
+# Pin 5-6: SideVision L
+# Pin 7-8: SideVision R
+# Pin 9: Ground
+
+# ==================== FURUNO CONNECTORS ====================
+
+# Furuno 6-pin (older sounders)
+J15,1,Furuno 6-pin Female,Furuno,000-159-694,N/A,$22.00,LS series
+# Pin 1: Transducer +
+# Pin 2: Transducer -
+# Pin 3: Temperature
+# Pin 4: Ground
+# Pin 5-6: Reserved
+
+# Furuno 10-pin (FCV series)
+J16,1,Furuno 10-pin Female,Furuno,000-168-602,N/A,$30.00,FCV CHIRP
+# Pin 1-2: Low freq
+# Pin 3-4: High freq
+# Pin 5-6: Temperature
+# Pin 7-8: Speed
+# Pin 9-10: Shield/Reserved
+
+# ==================== OUTPUT TO SONAR HAT ====================
+
+# Terminal blocks for Sonar HAT connection
+J20,1,Airmar 10-pin Male,Airmar,33-041-02,N/A,$32.00,To Sonar HAT (universal)
+# Or direct solder to HAT
+
+# Alternative: terminal block
+TB1,1,Terminal Block 10-pos,Phoenix,1757268,277-1669-ND,$4.50,Screw terminals
+
+# ==================== SIGNAL CONDITIONING ====================
+
+# Input protection (from TX pulses - back EMF)
+D1,4,BAV99 Dual Diode,Nexperia,BAV99,BAV99CT-ND,$0.15,Clamp protection
+D2,4,1N4148 Diode,ON Semi,1N4148TR,1N4148FSTR-ND,$0.10,Back EMF clamp
+
+# Impedance matching
+R1,4,1K 1% 0603,Yageo,RC0603FR-071KL,311-1.00KLRCT-ND,$0.10,Matching resistor
+R2,4,100R 1% 0603,Yageo,RC0603FR-07100RL,311-100LRCT-ND,$0.10,Series termination
+
+# ==================== TEMPERATURE SENSOR INTERFACE ====================
+
+# Many transducers have 10K NTC thermistor
+R3,1,10K 1% 0603,Yageo,RC0603FR-0710KL,311-10.0KLRCT-ND,$0.10,Thermistor bias
+C1,1,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Filter
+
+# Op-amp for thermistor signal conditioning
+U1,1,MCP6001 Op-Amp,Microchip,MCP6001T-I/OT,MCP6001T-I/OTCT-ND,$0.35,Temp buffer
+C2,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Bypass
+
+# ==================== SPEED SENSOR INTERFACE ====================
+
+# Paddlewheel speed sensors generate pulses
+U2,1,SN74LVC1G17 Schmitt,TI,SN74LVC1G17DBVR,296-11602-1-ND,$0.45,Pulse cleanup
+R4,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Pull-up
+C3,1,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Debounce
+
+# ==================== POWER ====================
+
+# Some transducers need bias voltage
+U3,1,REF3033 3.3V Ref,TI,REF3033AIDBZR,296-21557-1-ND,$0.95,Stable reference
+C4,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Bypass
+
+# Active transducer power (if needed)
+U4,1,AP2112K-5.0 LDO,Diodes Inc,AP2112K-5.0TRG1,AP2112K-5.0TRG1DICT-ND,$0.45,5V for active elements
+C5,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+# ==================== PCB AND ENCLOSURE ====================
+
+PCB1,1,Breakout PCB,OSHPark,N/A,N/A,$6.00,2-layer 40x60mm
+H1,4,M3 Standoff,Wurth,970110244,732-12834-ND,$0.35,Mounting
+ENC1,1,IP67 Enclosure,Hammond,1554B2GY,HM961-ND,$8.50,Near bilge/engine
+
+# ==================== CABLES ====================
+
+WIRE1,2m,RG-174 Coax,Belden,8216,N/A,$1.50,Transducer signal
+WIRE2,1m,Shielded 4-cond,Alpha,5274C,N/A,$3.00,Temp/speed signals

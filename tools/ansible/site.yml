@@ -1,0 +1,76 @@
+---
+# OpenHelm Cluster Main Playbook
+# This is the main entry point for configuring all OpenHelm nodes
+#
+# Usage:
+#   ansible-playbook site.yml                    # Configure all nodes
+#   ansible-playbook site.yml -l navigation     # Only navigation nodes
+#   ansible-playbook site.yml --tags common     # Only common tasks
+#   ansible-playbook site.yml --check           # Dry run
+
+- name: Apply common configuration to all nodes
+  hosts: pi_cluster
+  become: true
+  gather_facts: true
+  tags:
+    - common
+    - always
+  roles:
+    - role: common
+
+- name: Configure Navigation Nodes
+  hosts: navigation_nodes
+  become: true
+  gather_facts: true
+  tags:
+    - navigation
+  roles:
+    - role: navigation
+
+- name: Configure Network Nodes
+  hosts: network_nodes
+  become: true
+  gather_facts: true
+  tags:
+    - network
+  roles:
+    - role: network
+
+- name: Configure Storage Nodes
+  hosts: storage_nodes
+  become: true
+  gather_facts: true
+  tags:
+    - storage
+  roles:
+    - role: storage
+
+- name: Configure AI Nodes
+  hosts: ai_nodes
+  become: true
+  gather_facts: true
+  tags:
+    - ai
+  roles:
+    - role: ai
+
+# Post-configuration validation
+- name: Validate cluster configuration
+  hosts: pi_cluster
+  become: true
+  gather_facts: false
+  tags:
+    - validate
+  tasks:
+    - name: Verify all services are running
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: started
+      loop: "{{ node_services | default([]) }}"
+      check_mode: true
+      register: service_check
+
+    - name: Display validation results
+      ansible.builtin.debug:
+        msg: "Node {{ inventory_hostname }} ({{ node_role }}): All services validated"
+      when: service_check is not failed

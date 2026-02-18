@@ -1,0 +1,216 @@
+---
+# OpenHelm Cluster - Global Variables
+# These variables are shared across all nodes in the cluster
+
+# =============================================================================
+# Cluster Information
+# =============================================================================
+cluster_name: openhelm
+cluster_domain: openhelm.local
+cluster_version: "1.0.0"
+
+# =============================================================================
+# Network Configuration
+# =============================================================================
+network:
+  # Primary network (boat LAN)
+  subnet: "192.168.4.0/24"
+  gateway: "192.168.4.1"
+  dns_servers:
+    - "192.168.4.1"
+    - "8.8.8.8"
+
+  # Node IP assignments
+  nodes:
+    network: "192.168.4.1"
+    navigation: "192.168.4.10"
+    storage: "192.168.4.20"
+    ai: "192.168.4.30"
+
+  # WiFi AP settings
+  wifi:
+    ssid: "OpenHelm"
+    password: "{{ vault_wifi_password | default('openhelm-secure-2024') }}"
+    channel: 6
+    country_code: "US"
+
+# =============================================================================
+# System Configuration
+# =============================================================================
+system:
+  # Timezone (adjust for your location)
+  timezone: "UTC"
+  locale: "en_US.UTF-8"
+
+  # NTP servers
+  ntp_servers:
+    - "0.pool.ntp.org"
+    - "1.pool.ntp.org"
+
+  # Kernel parameters for real-time performance
+  kernel_params:
+    - "isolcpus=3"
+    - "nohz_full=3"
+
+# =============================================================================
+# SSH Configuration
+# =============================================================================
+ssh:
+  # Authorized keys for cluster access
+  authorized_keys:
+    - "{{ lookup('file', '~/.ssh/openhelm_cluster.pub', errors='ignore') | default('') }}"
+
+  # SSH hardening
+  permit_root_login: "no"
+  password_authentication: "no"
+
+  # Allow specific users
+  allowed_users:
+    - openhelm
+    - ansible
+
+# =============================================================================
+# Base Packages
+# =============================================================================
+base_packages:
+  - vim
+  - htop
+  - iotop
+  - tmux
+  - git
+  - curl
+  - wget
+  - jq
+  - python3-pip
+  - python3-venv
+  - rsync
+  - net-tools
+  - dnsutils
+  - avahi-daemon
+  - avahi-utils
+  - watchdog
+  - chrony
+  - ufw
+  - fail2ban
+
+# =============================================================================
+# Hardware Watchdog
+# =============================================================================
+watchdog:
+  enabled: true
+  timeout: 15
+  device: /dev/watchdog
+  max_load_1: 24
+  max_load_5: 18
+  max_load_15: 12
+
+# =============================================================================
+# Avahi/mDNS Configuration
+# =============================================================================
+avahi:
+  enabled: true
+  publish_addresses: true
+  publish_workstation: true
+  services:
+    - name: "OpenHelm Cluster Node"
+      type: "_openhelm._tcp"
+      port: 8080
+
+# =============================================================================
+# MQTT Configuration
+# =============================================================================
+mqtt:
+  broker_host: "{{ network.nodes.network }}"
+  broker_port: 1883
+  websocket_port: 9001
+  topics:
+    navigation: "openhelm/nav/#"
+    sensors: "openhelm/sensors/#"
+    control: "openhelm/control/#"
+    status: "openhelm/status/#"
+
+# =============================================================================
+# InfluxDB Configuration
+# =============================================================================
+influxdb:
+  host: "{{ network.nodes.storage }}"
+  port: 8086
+  database: "openhelm"
+  retention_policy: "autogen"
+  retention_duration: "30d"
+
+# =============================================================================
+# Signal K Configuration
+# =============================================================================
+signalk:
+  host: "{{ network.nodes.navigation }}"
+  port: 3000
+  ssl_port: 3443
+  admin_ui: true
+  plugins:
+    - "@signalk/charts-plugin"
+    - "@signalk/anchoralarm-plugin"
+    - "@signalk/sailgauge"
+
+# =============================================================================
+# User Configuration
+# =============================================================================
+openhelm_user:
+  name: openhelm
+  uid: 1000
+  gid: 1000
+  groups:
+    - sudo
+    - dialout
+    - gpio
+    - i2c
+    - spi
+    - video
+    - audio
+  shell: /bin/bash
+
+# =============================================================================
+# Firewall Rules (per-role)
+# =============================================================================
+firewall:
+  common_ports:
+    - { port: 22, proto: tcp, comment: "SSH" }
+    - { port: 5353, proto: udp, comment: "mDNS" }
+
+  navigation_ports:
+    - { port: 3000, proto: tcp, comment: "Signal K" }
+    - { port: 8000, proto: tcp, comment: "PyPilot" }
+    - { port: 10110, proto: tcp, comment: "NMEA TCP" }
+
+  network_ports:
+    - { port: 53, proto: udp, comment: "DNS" }
+    - { port: 67, proto: udp, comment: "DHCP" }
+    - { port: 80, proto: tcp, comment: "HTTP" }
+    - { port: 443, proto: tcp, comment: "HTTPS" }
+    - { port: 1883, proto: tcp, comment: "MQTT" }
+    - { port: 9001, proto: tcp, comment: "MQTT WebSocket" }
+
+  storage_ports:
+    - { port: 139, proto: tcp, comment: "SMB" }
+    - { port: 445, proto: tcp, comment: "SMB" }
+    - { port: 3001, proto: tcp, comment: "Grafana" }
+    - { port: 8086, proto: tcp, comment: "InfluxDB" }
+
+  ai_ports:
+    - { port: 8554, proto: tcp, comment: "RTSP" }
+    - { port: 8888, proto: tcp, comment: "AI API" }
+
+# =============================================================================
+# Backup Configuration
+# =============================================================================
+backup:
+  enabled: true
+  schedule: "0 3 * * *"  # Daily at 3 AM
+  retention_days: 30
+  destinations:
+    - "{{ network.nodes.storage }}:/mnt/backup/cluster"
+  include_paths:
+    - /etc
+    - /home/openhelm
+    - /var/lib/signalk
+    - /var/lib/influxdb

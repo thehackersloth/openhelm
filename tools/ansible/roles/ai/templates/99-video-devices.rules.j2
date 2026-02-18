@@ -1,0 +1,12 @@
+# OpenHelm Video Device Rules
+# Allow openhelm user to access video devices
+
+# USB cameras
+SUBSYSTEM=="video4linux", GROUP="video", MODE="0660"
+
+# Hailo device
+SUBSYSTEM=="hailo", MODE="0666"
+KERNEL=="hailo*", MODE="0666"
+
+# Pi Camera
+SUBSYSTEM=="dma_heap", GROUP="video", MODE="0660"

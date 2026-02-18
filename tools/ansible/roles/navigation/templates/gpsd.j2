@@ -1,0 +1,17 @@
+# GPSD Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Start the gpsd daemon automatically at boot time
+START_DAEMON="true"
+
+# Use USB hotplugging to add new USB devices automatically
+USBAUTO="true"
+
+# Devices GPSD should collect data from
+DEVICES="/dev/gps /dev/ttyUSB0"
+
+# Other options you want to pass to gpsd
+GPSD_OPTIONS="-n"
+
+# Socket for sharing data with other programs
+GPSD_SOCKET="/var/run/gpsd.sock"

@@ -1,0 +1,60 @@
+# OpenHelm AI Node - Hailo Configuration
+# Managed by Ansible
+
+hailo:
+  device: /dev/hailo0
+  power_mode: {{ ai_power_mode | default('balanced') }}
+
+models:
+  object_detection:
+    name: {{ ai_detection_model | default('yolov8s') }}
+    path: /opt/openhelm/models/{{ ai_detection_model | default('yolov8s') }}_hailo8l.hef
+    input_resolution: [640, 640]
+    confidence_threshold: {{ ai_confidence_threshold | default(0.5) }}
+    nms_threshold: {{ ai_nms_threshold | default(0.45) }}
+
+  vessel_detection:
+    name: vessel_detector
+    path: /opt/openhelm/models/vessel_detector.hef
+    input_resolution: [640, 640]
+    confidence_threshold: 0.6
+    classes:
+{% for cls in ai_vessel_classes | default(['sailboat', 'motorboat', 'cargo_ship', 'fishing_vessel', 'kayak', 'buoy']) %}
+      - {{ cls }}
+{% endfor %}
+
+cameras:
+{% for camera in ai_cameras | default([]) %}
+  {{ camera.name }}:
+    source: {{ camera.source }}
+    resolution: [{{ camera.width }}, {{ camera.height }}]
+    fps: {{ camera.fps | default(15) }}
+    model: {{ camera.model | default('object_detection') }}
+{% endfor %}
+
+alerts:
+  collision_warning:
+    enabled: {{ ai_collision_warning | default(true) }}
+    min_distance_meters: {{ ai_collision_distance | default(100) }}
+    classes: [sailboat, motorboat, cargo_ship]
+
+  mob_detection:
+    enabled: {{ ai_mob_detection | default(true) }}
+    confidence_threshold: {{ ai_mob_confidence | default(0.8) }}
+    alert_sound: /opt/openhelm/sounds/mob_alarm.wav
+
+mqtt:
+  broker: {{ mqtt_broker | default('mqtt.boat.local') }}
+  port: {{ mqtt_port | default(1883) }}
+  username: {{ mqtt_username | default('openhelm') }}
+  password: {{ mqtt_password | default('openhelm') }}
+  topics:
+    detections: openhelm/ai/detections
+    alerts: openhelm/alerts/ai
+    status: openhelm/status/ai
+
+inference:
+  batch_size: 1
+  num_threads: {{ ai_inference_threads | default(4) }}
+  use_tracking: {{ ai_use_tracking | default(true) }}
+  tracking_max_age: {{ ai_tracking_max_age | default(30) }}

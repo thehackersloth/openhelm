@@ -1,0 +1,69 @@
+# OpenHelm Network Node Packages
+
+# WiFi Access Point
+hostapd
+iw
+wireless-tools
+wpasupplicant
+rfkill
+
+# DHCP and DNS
+dnsmasq
+bind9-utils
+
+# MQTT Broker
+mosquitto
+mosquitto-clients
+
+# Web Server and Reverse Proxy
+nginx
+nginx-extras
+certbot
+python3-certbot-nginx
+
+# VPN
+wireguard
+wireguard-tools
+openvpn
+
+# Network monitoring
+vnstat
+iftop
+bmon
+nethogs
+ntopng
+
+# Traffic shaping and QoS
+tc-wrapper
+iproute2
+
+# Firewall
+nftables
+iptables-persistent
+netfilter-persistent
+
+# Network file sharing protocols
+samba-common
+cifs-utils
+
+# NMEA network distribution
+kplex
+
+# Network utilities
+bridge-utils
+vlan
+ethtool
+mtr
+traceroute
+whois
+arping
+
+# Captive portal
+nodogsplash
+
+# SSL/TLS
+openssl
+ssl-cert
+
+# DNS over HTTPS
+dnscrypt-proxy

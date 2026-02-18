@@ -1,0 +1,83 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm PyPilot Controller HAT v1.0
+# Dual-mode autopilot motor controller
+# Supports: Linear actuators (H-bridge PWM) and Hydraulic pumps (reversing relay)
+# Max: 20A continuous, 30A peak per channel
+# Total BOM cost: ~$75
+
+# MCU - Independent controller for safety
+U1,1,ATmega328P-AU,Microchip,ATMEGA328P-AU,ATMEGA328P-AU-ND,$3.25,Autopilot MCU (Arduino compatible)
+Y1,1,16MHz Crystal,Abracon,ABM8-16.000MHZ-B2-T,535-9089-1-ND,$0.45,MCU clock
+C1,2,22pF 0402 NP0,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+R1,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Reset pull-up
+C2,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Decoupling
+
+# H-Bridge Motor Driver (Linear Actuators)
+U2,1,BTS7960B Dual H-Bridge,Infineon,BTS7960B,N/A - Module,$12.50,43A peak dual half-bridge
+# OR individual FETs for repair
+Q1,4,IRF3205 N-FET 55V 110A,Infineon,IRF3205PBF,IRF3205PBF-ND,$1.85,H-bridge FETs (TO-220)
+D1,4,SS54 Schottky 5A 40V,ON Semi,SS54,SS54FSCT-ND,$0.35,Flyback diodes
+R2,2,0.01R 2512 1W,Vishay,WSL2512R0100FEA,WSL2512R0100FEACT-ND,$0.85,Current sense
+C3,4,100nF 0805,Samsung,CL21B104KBCNNNC,1276-1003-1-ND,$0.10,Gate drive decoupling
+
+# Gate Drivers (if using discrete FETs)
+U3,2,IR2104 Half-Bridge Driver,Infineon,IR2104SPBF,IR2104SPBF-ND,$2.15,High/low side driver
+C4,2,10uF 0805 25V,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,Bootstrap cap
+R3,2,10R 0402,Yageo,RC0402JR-0710RL,311-10JRCT-ND,$0.10,Gate resistor
+
+# Relay Driver (Hydraulic Pumps)
+K1,1,Omron G5LE-1 SPDT 10A,Omron,G5LE-1-E DC12,Z2351-ND,$3.25,Motor direction relay
+K2,1,Omron G5LE-1 SPDT 10A,Omron,G5LE-1-E DC12,Z2351-ND,$3.25,Pump enable relay
+Q2,2,2N7002 N-FET SOT-23,ON Semi,2N7002LT1G,2N7002LT1GOSCT-ND,$0.18,Relay drivers
+D2,2,1N4148 Signal Diode,ON Semi,1N4148TR,1N4148FSCT-ND,$0.10,Flyback protection
+R4,2,1K 0402,Yageo,RC0402JR-071KL,311-1.0KJRCT-ND,$0.10,FET gate resistor
+
+# Current Sensing
+U4,2,INA219 Current Monitor,TI,INA219AIDCNR,296-23770-1-ND,$2.65,I2C current/voltage monitor
+R5,2,0.1R 2010 1W,Vishay,WSL2010R1000FEA,WSL2010R1000FEACT-ND,$0.65,Shunt resistor
+C5,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,INA219 decoupling
+
+# Rudder Feedback
+U5,1,ADS1115 16-bit ADC,TI,ADS1115IDGSR,296-24934-1-ND,$4.85,High-precision ADC
+J1,1,JST-XH 3-pin,JST,B3B-XH-A,455-2248-ND,$0.20,Rudder potentiometer input
+R6,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Pull-down
+
+# Clutch Control (for hydraulic)
+K3,1,Omron G5LE-1 SPDT 10A,Omron,G5LE-1-E DC12,Z2351-ND,$3.25,Clutch solenoid relay
+Q3,1,2N7002 N-FET SOT-23,ON Semi,2N7002LT1G,2N7002LT1GOSCT-ND,$0.18,Clutch driver
+D3,1,1N4148 Signal Diode,ON Semi,1N4148TR,1N4148FSCT-ND,$0.10,Flyback protection
+
+# Safety - Emergency Stop
+SW1,1,E-Stop Button Panel Mount,EAO,61-8441.22,EG4789-ND,$8.50,Panel mount mushroom head
+U6,1,NE555 Timer,TI,NE555DR,296-1411-1-ND,$0.45,Watchdog timer
+R7,2,100K 0402,Yageo,RC0402JR-07100KL,311-100KJRCT-ND,$0.10,Timing
+C6,1,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,Timing
+
+# Power Section
+U7,1,LM2596 5V Module,Generic,LM2596,$3.50,N/A,12V to 5V for MCU
+D4,1,SS34 Schottky 3A,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+F1,1,30A ATO Fuse Holder,Littelfuse,142.6185.5302,F4784-ND,$2.15,Main fuse
+TVS1,1,P6KE36A TVS 36V,Littelfuse,P6KE36A,P6KE36AGICT-ND,$0.55,Transient protection
+
+# Pi Interface
+J2,1,40-pin GPIO Header,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT connector
+J3,1,NMEA 2000 M12 5-pin,Amphenol,M12A-05PMMS-SF8001,N/A - Marine,$8.50,NMEA 2000 rudder data
+
+# Motor Output Connectors
+J4,1,Anderson PP45 Red,Anderson,1327G7,N/A - Anderson,$4.50,Motor + output
+J5,1,Anderson PP45 Black,Anderson,1327,N/A - Anderson,$4.50,Motor - output
+J6,1,4-pos Molex Mini-Fit,Molex,39-01-2040,WM1722-ND,$1.25,Alternate motor connector
+
+# Indicators
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power OK
+LED2,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,Active
+LED3,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,Fault
+R8,3,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current limit
+
+# Configuration
+JP1,1,3-pos Header,Samtec,TSW-103-07-G-S,SAM1029-03-ND,$0.25,Mode select (Linear/Hydraulic)
+JP2,1,2-pos Header,Samtec,TSW-102-07-G-S,SAM1029-02-ND,$0.20,Clutch enable
+
+# Misc
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting
+H2,4,M2.5x6 Screw,McMaster,91292A011,N/A,$0.05,Mounting hardware

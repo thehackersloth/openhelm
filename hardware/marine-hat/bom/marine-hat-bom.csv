@@ -1,0 +1,57 @@
+Reference,Quantity,Value,Footprint,Description,DigiKey_PN,Manufacturer,MPN,Unit_Price,Notes
+"Power Input",,,,,,,,
+J1,1,"Terminal Block 2-pos","TE_1-282834-2","12-32V DC Input","A98333-ND","TE Connectivity","282834-2",1.52,"Main power input - accepts 12V or 24V systems"
+F1,1,"5A PTC Fuse","Littelfuse_1206L","Resettable fuse","F6635CT-ND","Littelfuse","1206L500/12THYR",0.89,"Self-resetting overcurrent protection"
+D1,1,"TVS 33V","DO-214AB","Transient protection","SMAJ33CALFCT-ND","Littelfuse","SMAJ33CA",0.58,"Protects against load dump spikes"
+D2,1,"Schottky 40V 3A","DO-214AB","Reverse polarity","SS34FA-FDICT-ND","Diodes Inc","SS34FA",0.42,"Reverse polarity protection"
+C1,1,"100uF 50V","EEE-FK1H101P","Input bulk cap","P19578CT-ND","Panasonic","EEE-FK1H101P",0.89,"Input filtering"
+C2,1,"10uF 50V","0805","Input ceramic","1276-1871-1-ND","Samsung","CL21A106KQCLNNC",0.25,"High frequency filtering"
+"5V Buck Converter",,,,,,,,
+U1,1,"TPS562201","SOT-23-6","5V 2A Buck","296-50412-1-ND","Texas Instruments","TPS562201DDCR",1.45,"Efficient 5V rail for Pi and peripherals"
+L1,1,"4.7uH","Bourns SRN6045","Buck inductor","SRN6045-4R7MCT-ND","Bourns","SRN6045-4R7M",0.78,"Power inductor for buck converter"
+C3,1,"22uF 10V","0805","Output cap","1276-6455-1-ND","Samsung","CL21A226MQQNNNE",0.15,"Output filtering"
+C4,1,"100nF 50V","0402","Bootstrap","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"Bootstrap capacitor"
+R1,1,"100k","0402","Feedback upper","RMCF0402FT100KCT-ND","Stackpole","RMCF0402FT100K",0.02,"Feedback divider"
+R2,1,"24.9k","0402","Feedback lower","RMCF0402FT24K9CT-ND","Stackpole","RMCF0402FT24K9",0.02,"Sets output to 5.0V"
+"3.3V LDO",,,,,,,,
+U2,1,"AP2112K-3.3","SOT-23-5","3.3V 600mA LDO","AP2112K-3.3TRG1DICT-ND","Diodes Inc","AP2112K-3.3TRG1",0.45,"Clean 3.3V for logic"
+C5,1,"10uF 10V","0603","LDO output","1276-1935-1-ND","Samsung","CL10A106MQ8NNNC",0.08,"LDO output filtering"
+C6,1,"100nF 10V","0402","LDO input","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"LDO input bypass"
+"NMEA 0183 Interface (Isolated)",,,,,,,,
+U3,1,"Si8641","SOIC-16","Quad Digital Isolator","SI8641BD-B-IS-ND","Silicon Labs","SI8641BD-B-IS",3.85,"4-channel galvanic isolation for NMEA"
+U4,1,"MAX3232","SOIC-16","RS232 Transceiver","MAX3232CSE+-ND","Analog Devices","MAX3232CSE+",2.95,"RS232 level shifting"
+C7-C10,4,"100nF 16V","0402","Charge pump caps","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"MAX3232 charge pump"
+J2,1,"DB9 Female","TE_5747840-4","NMEA 0183 Port 1","A32092-ND","TE Connectivity","5747840-4",2.15,"Standard NMEA connector"
+J3,1,"DB9 Female","TE_5747840-4","NMEA 0183 Port 2","A32092-ND","TE Connectivity","5747840-4",2.15,"Second NMEA port"
+R3-R4,2,"120 ohm","0402","Termination","RMCF0402FT120RCT-ND","Stackpole","RMCF0402FT120R",0.02,"Line termination"
+"NMEA 2000 / CAN Interface",,,,,,,,
+U5,1,"MCP2515","SOIC-18","CAN Controller","MCP2515-I/SO-ND","Microchip","MCP2515-I/SO",1.95,"SPI to CAN controller"
+U6,1,"MCP2562","SOIC-8","CAN Transceiver","MCP2562-E/SN-ND","Microchip","MCP2562-E/SN",1.25,"CAN bus transceiver"
+Y1,1,"16MHz","HC49","CAN Clock","535-10212-1-ND","Abracon","ABLS-16.000MHZ-B4-T",0.38,"MCP2515 clock"
+C11-C12,2,"22pF","0402","Crystal load","490-17689-1-ND","Murata","GRM1555C1H220FA01D",0.02,"Crystal load caps"
+J4,1,"M12 5-pin Male","DeviceNet","NMEA 2000","1838893-2-ND","TE Connectivity","1838893-2",8.50,"Standard N2K connector"
+R5,1,"60 ohm","0805","N2K Termination","RMCF0805FT60R4CT-ND","Stackpole","RMCF0805FT60R4",0.03,"CAN termination (switchable)"
+SW1,1,"SPDT","C&K_JS102011SAQN","Term Switch","401-2001-1-ND","C&K","JS102011SAQN",0.65,"Enable/disable termination"
+"1-Wire Interface (DS18B20 Sensors)",,,,,,,,
+R6,1,"4.7k","0402","1-Wire Pullup","RMCF0402FT4K70CT-ND","Stackpole","RMCF0402FT4K70",0.02,"1-Wire bus pullup"
+J5,1,"JST-XH 3-pin","JST_XH_B3B","Temp Sensors","455-2248-ND","JST","B3B-XH-A",0.18,"Connect multiple DS18B20"
+D3,1,"TVS 5V","SOD-323","ESD Protection","PESD5V0S1BL,315CT-ND","Nexperia","PESD5V0S1BL,315",0.22,"ESD protection for 1-Wire"
+"GPS Module",,,,,,,,
+U9,1,"MAX-M10S","LCC-24","u-blox GPS Module","672-MAX-M10S-ND","u-blox","MAX-M10S",18.50,"Multi-constellation GNSS (GPS/GLONASS/Galileo/BeiDou)"
+ANT1,1,"GPS Antenna","Ceramic Patch","Active GPS Antenna","931-1258-ND","Taoglas","AP.25F.07.0054A",8.50,"Onboard ceramic patch antenna"
+L2,1,"27nH","0402","GPS RF Choke","490-6793-1-ND","Murata","LQW15AN27NJ00D",0.15,"Active antenna bias"
+C20,1,"10nF","0402","GPS Filter","1276-1015-1-ND","Samsung","CL05B103KB5NNNC",0.05,"RF filtering"
+C21,1,"100nF","0402","GPS Bypass","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"GPS decoupling"
+J8,1,"U.FL","Hirose","External GPS Ant","H11891CT-ND","Hirose","U.FL-R-SMT-1(60)",0.85,"Optional external antenna"
+"I2C Sensors (INA219, BME280)",,,,,,,,
+U7,1,"INA219","MSOP-8","Current/Voltage Monitor","INA219AIDGKR-ND","Texas Instruments","INA219AIDGKR",2.85,"Power monitoring"
+U8,1,"BME280","LGA-8","Temp/Humidity/Pressure","828-1063-1-ND","Bosch","BME280",5.50,"Environmental sensing"
+R7-R8,2,"4.7k","0402","I2C Pullups","RMCF0402FT4K70CT-ND","Stackpole","RMCF0402FT4K70",0.02,"I2C bus pullups"
+C13-C14,2,"100nF 10V","0402","Bypass caps","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"Sensor bypass"
+"GPIO/Status",,,,,,,,
+LED1-LED4,4,"LED 0603 Green","0603","Status LEDs","160-1446-1-ND","Lite-On","LTST-C191KGKT",0.18,"Power, NMEA RX, CAN, Fault"
+R9-R12,4,"1k","0402","LED Resistors","RMCF0402FT1K00CT-ND","Stackpole","RMCF0402FT1K00",0.02,"LED current limiting"
+J6,1,"2x20 Header","Raspberry Pi GPIO","Pi Connection","S7123-ND","Sullins","PPTC202LFBN-RC",2.25,"Raspberry Pi GPIO header"
+"Mechanical",,,,,,,,
+H1-H4,4,"M2.5 Standoff 11mm","HEX F-F","Pi Mounting","732-12932-ND","Würth","9774110360R",0.35,"Stackable standoffs"
+PCB,1,"4-layer 65x56mm","HAT Form Factor","FR4 1.6mm ENIG","--","PCBWay/JLCPCB","Custom",5.00,"Marine-grade conformal coat recommended"

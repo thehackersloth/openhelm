@@ -1,0 +1,30 @@
+[Unit]
+Description=OpenHelm AI Inference Service
+After=network.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openhelm
+Group=openhelm
+WorkingDirectory=/opt/openhelm
+ExecStart=/opt/openhelm/venv/bin/python -m openhelm.ai.inference_server
+Restart=always
+RestartSec=5
+WatchdogSec=60
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=80%
+
+# Environment
+Environment=PYTHONUNBUFFERED=1
+Environment=HAILO_DEVICE=/dev/hailo0
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=openhelm-ai
+
+[Install]
+WantedBy=multi-user.target

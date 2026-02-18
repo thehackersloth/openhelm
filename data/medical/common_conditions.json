@@ -1,0 +1,865 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2024-01-15",
+  "source": "Based on Ship Captain's Medical Guide and WHO Guidelines",
+  "disclaimer": "This guide is for emergency use when professional medical help is unavailable. Always seek professional medical advice when possible.",
+
+  "conditions": {
+    "seasickness": {
+      "id": "seasickness",
+      "name": "Seasickness (Motion Sickness)",
+      "category": "common",
+      "severity": "mild",
+      "symptoms": [
+        "Nausea",
+        "Vomiting",
+        "Dizziness",
+        "Cold sweats",
+        "Pale skin",
+        "Headache",
+        "Fatigue"
+      ],
+      "causes": [
+        "Conflicting signals between inner ear and eyes",
+        "Rough seas",
+        "Below deck activities",
+        "Strong odors"
+      ],
+      "treatment": {
+        "immediate": [
+          "Move to fresh air on deck",
+          "Focus on the horizon",
+          "Lie down if possible",
+          "Stay in the middle of the vessel where motion is least"
+        ],
+        "medications": [
+          {
+            "name": "Dimenhydrinate (Dramamine)",
+            "dosage": "50-100mg every 4-6 hours",
+            "max_daily": "400mg",
+            "notes": "May cause drowsiness"
+          },
+          {
+            "name": "Meclizine (Bonine)",
+            "dosage": "25-50mg once daily",
+            "max_daily": "50mg",
+            "notes": "Less drowsy than Dramamine"
+          },
+          {
+            "name": "Scopolamine patch",
+            "dosage": "1 patch behind ear every 72 hours",
+            "notes": "Apply 4 hours before exposure"
+          }
+        ],
+        "natural_remedies": [
+          "Ginger (capsules, tea, or candied)",
+          "Pressure wristbands (Sea-Bands)",
+          "Fresh air and deep breathing",
+          "Small, bland meals"
+        ]
+      },
+      "prevention": [
+        "Take medications before symptoms start",
+        "Stay hydrated",
+        "Avoid alcohol",
+        "Avoid heavy, greasy foods",
+        "Get adequate sleep before voyage"
+      ],
+      "when_to_seek_help": [
+        "Severe dehydration from vomiting",
+        "Blood in vomit",
+        "Symptoms lasting more than 3 days after return to land",
+        "Fever accompanying symptoms"
+      ]
+    },
+
+    "sunburn": {
+      "id": "sunburn",
+      "name": "Sunburn",
+      "category": "common",
+      "severity": "mild_to_moderate",
+      "symptoms": [
+        "Red, warm skin",
+        "Pain and tenderness",
+        "Swelling",
+        "Blisters (severe cases)",
+        "Headache",
+        "Fever (severe cases)"
+      ],
+      "treatment": {
+        "immediate": [
+          "Get out of the sun immediately",
+          "Cool the skin with cool (not cold) water",
+          "Apply aloe vera gel or moisturizing lotion",
+          "Do NOT break blisters"
+        ],
+        "medications": [
+          {
+            "name": "Ibuprofen",
+            "dosage": "400mg every 6 hours",
+            "max_daily": "1200mg",
+            "notes": "Reduces inflammation and pain"
+          },
+          {
+            "name": "Hydrocortisone cream 1%",
+            "dosage": "Apply thin layer 2-3 times daily",
+            "notes": "For intact skin only, not on blisters"
+          }
+        ]
+      },
+      "prevention": [
+        "SPF 30+ broad-spectrum sunscreen",
+        "Reapply every 2 hours and after swimming",
+        "Wear protective clothing and hat",
+        "Seek shade during peak hours (10am-4pm)"
+      ],
+      "when_to_seek_help": [
+        "Blisters covering more than 20% of body",
+        "Fever over 101F (38.3C)",
+        "Signs of infection in blisters",
+        "Severe pain not relieved by OTC medications"
+      ]
+    },
+
+    "dehydration": {
+      "id": "dehydration",
+      "name": "Dehydration",
+      "category": "common",
+      "severity": "mild_to_severe",
+      "symptoms": [
+        "Thirst",
+        "Dark urine",
+        "Decreased urination",
+        "Dry mouth",
+        "Fatigue",
+        "Dizziness",
+        "Headache",
+        "Rapid heartbeat (severe)",
+        "Confusion (severe)"
+      ],
+      "severity_assessment": {
+        "mild": "Thirst, slightly dark urine, dry mouth",
+        "moderate": "Very dark urine, reduced urination, headache, dizziness",
+        "severe": "No urination, rapid pulse, confusion, fainting"
+      },
+      "treatment": {
+        "mild": [
+          "Drink water or oral rehydration solution",
+          "Rest in cool area",
+          "Sip fluids slowly"
+        ],
+        "moderate": [
+          "Oral rehydration solution (ORS)",
+          "Rest lying down in cool area",
+          "Monitor urine output"
+        ],
+        "severe": [
+          "THIS IS A MEDICAL EMERGENCY",
+          "If conscious: small sips of ORS",
+          "Keep person lying down",
+          "Cool the body",
+          "Seek immediate medical evacuation"
+        ],
+        "ors_recipe": {
+          "description": "Homemade Oral Rehydration Solution",
+          "ingredients": [
+            "1 liter clean water",
+            "6 level teaspoons sugar",
+            "1/2 level teaspoon salt"
+          ],
+          "instructions": "Mix thoroughly until dissolved. Drink slowly over 4 hours."
+        }
+      },
+      "prevention": [
+        "Drink 2-3 liters water daily (more in hot weather)",
+        "Increase intake during physical activity",
+        "Monitor urine color (should be light yellow)",
+        "Limit alcohol and caffeine"
+      ],
+      "when_to_seek_help": [
+        "No improvement after 24 hours of treatment",
+        "Unable to keep fluids down",
+        "Signs of severe dehydration",
+        "Confusion or altered consciousness"
+      ]
+    },
+
+    "cuts_and_wounds": {
+      "id": "cuts_and_wounds",
+      "name": "Cuts and Wounds",
+      "category": "trauma",
+      "severity": "varies",
+      "types": {
+        "abrasion": "Scrape - superficial skin damage",
+        "laceration": "Cut - irregular wound from blunt trauma",
+        "incision": "Clean cut from sharp object",
+        "puncture": "Deep narrow wound"
+      },
+      "treatment": {
+        "immediate": [
+          "Apply direct pressure with clean cloth",
+          "Elevate injured area above heart",
+          "Do NOT remove embedded objects"
+        ],
+        "wound_care": [
+          "Wash hands thoroughly before treatment",
+          "Clean wound with clean water or saline",
+          "Remove debris gently with tweezers (sterilized)",
+          "Apply antibiotic ointment",
+          "Cover with sterile bandage",
+          "Change dressing daily or when wet/dirty"
+        ],
+        "closure_decision": {
+          "needs_closure": [
+            "Wound edges gaping apart",
+            "Wound longer than 1 inch (2.5cm)",
+            "Located on face or joints",
+            "Deep wound"
+          ],
+          "closure_methods": [
+            "Steri-strips for small wounds",
+            "Wound closure strips",
+            "Butterfly bandages"
+          ]
+        }
+      },
+      "signs_of_infection": [
+        "Increasing redness around wound",
+        "Warmth",
+        "Swelling",
+        "Pus or discharge",
+        "Fever",
+        "Red streaks from wound"
+      ],
+      "when_to_seek_help": [
+        "Deep wounds requiring sutures",
+        "Wounds that won't stop bleeding",
+        "Signs of infection",
+        "Puncture wounds (tetanus risk)",
+        "Animal or human bites"
+      ]
+    },
+
+    "food_poisoning": {
+      "id": "food_poisoning",
+      "name": "Food Poisoning / Gastroenteritis",
+      "category": "gastrointestinal",
+      "severity": "mild_to_severe",
+      "symptoms": [
+        "Nausea",
+        "Vomiting",
+        "Diarrhea",
+        "Abdominal cramps",
+        "Fever",
+        "Weakness"
+      ],
+      "onset": "Usually 1-48 hours after eating contaminated food",
+      "treatment": {
+        "immediate": [
+          "Rest the stomach - no food for first few hours",
+          "Sip clear fluids slowly",
+          "Oral rehydration solution is ideal"
+        ],
+        "recovery": [
+          "BRAT diet when ready to eat (Bananas, Rice, Applesauce, Toast)",
+          "Avoid dairy, fatty, or spicy foods",
+          "Continue oral rehydration"
+        ],
+        "medications": [
+          {
+            "name": "Loperamide (Imodium)",
+            "dosage": "4mg initially, then 2mg after each loose stool",
+            "max_daily": "16mg",
+            "notes": "Do NOT use if fever or bloody stool"
+          },
+          {
+            "name": "Bismuth subsalicylate (Pepto-Bismol)",
+            "dosage": "2 tablets every 30-60 minutes",
+            "max_daily": "8 doses",
+            "notes": "May darken stool and tongue"
+          }
+        ]
+      },
+      "prevention": [
+        "Proper food storage and refrigeration",
+        "Cook food thoroughly",
+        "Wash hands before food preparation",
+        "Avoid cross-contamination",
+        "When in doubt, throw it out"
+      ],
+      "when_to_seek_help": [
+        "Blood in stool or vomit",
+        "Fever over 101.5F (38.6C)",
+        "Symptoms lasting more than 3 days",
+        "Signs of severe dehydration",
+        "Unable to keep any fluids down"
+      ]
+    },
+
+    "sprains_and_strains": {
+      "id": "sprains_and_strains",
+      "name": "Sprains and Strains",
+      "category": "musculoskeletal",
+      "severity": "mild_to_moderate",
+      "definitions": {
+        "sprain": "Injury to ligaments (connects bones)",
+        "strain": "Injury to muscles or tendons"
+      },
+      "symptoms": [
+        "Pain",
+        "Swelling",
+        "Bruising",
+        "Limited range of motion",
+        "Difficulty bearing weight (ankle/knee)"
+      ],
+      "treatment": {
+        "rice_protocol": {
+          "r": {
+            "name": "Rest",
+            "instruction": "Avoid activities that cause pain"
+          },
+          "i": {
+            "name": "Ice",
+            "instruction": "Apply cold pack for 15-20 minutes every 2-3 hours for first 48 hours"
+          },
+          "c": {
+            "name": "Compression",
+            "instruction": "Wrap with elastic bandage (not too tight)"
+          },
+          "e": {
+            "name": "Elevation",
+            "instruction": "Raise injured area above heart level"
+          }
+        },
+        "medications": [
+          {
+            "name": "Ibuprofen",
+            "dosage": "400mg every 6 hours",
+            "max_daily": "1200mg",
+            "notes": "Take with food"
+          },
+          {
+            "name": "Acetaminophen",
+            "dosage": "500-1000mg every 6 hours",
+            "max_daily": "3000mg"
+          }
+        ]
+      },
+      "when_to_seek_help": [
+        "Inability to bear weight",
+        "Visible deformity",
+        "Severe swelling",
+        "Numbness or tingling",
+        "No improvement after 72 hours",
+        "Suspected fracture"
+      ]
+    },
+
+    "eye_injuries": {
+      "id": "eye_injuries",
+      "name": "Eye Injuries",
+      "category": "ophthalmologic",
+      "severity": "varies",
+      "types": {
+        "foreign_body": {
+          "symptoms": ["Pain", "Tearing", "Redness", "Gritty sensation"],
+          "treatment": [
+            "Do NOT rub the eye",
+            "Allow tears to flow",
+            "Rinse with clean water or saline",
+            "Pull upper lid over lower lid",
+            "If object remains, cover eye and seek help"
+          ]
+        },
+        "chemical_splash": {
+          "treatment": [
+            "IMMEDIATE IRRIGATION IS CRITICAL",
+            "Flush eye with water for at least 15-20 minutes",
+            "Hold eyelids open during flushing",
+            "Remove contact lenses if present",
+            "Seek immediate medical attention"
+          ]
+        },
+        "blunt_trauma": {
+          "symptoms": ["Pain", "Swelling", "Bruising", "Vision changes"],
+          "treatment": [
+            "Apply cold compress gently",
+            "Do NOT apply pressure to eye",
+            "Check for vision changes",
+            "Seek medical attention"
+          ]
+        }
+      },
+      "when_to_seek_help": [
+        "Any vision changes",
+        "Penetrating injuries",
+        "Chemical exposure",
+        "Severe pain",
+        "Blood in the eye",
+        "Unable to remove foreign body"
+      ]
+    },
+
+    "headaches": {
+      "id": "headaches",
+      "name": "Headaches",
+      "category": "neurological",
+      "severity": "mild_to_severe",
+      "types": {
+        "tension": {
+          "description": "Most common, band-like pressure around head",
+          "triggers": ["Stress", "Dehydration", "Poor sleep", "Eye strain"]
+        },
+        "migraine": {
+          "description": "Throbbing, usually one-sided, may have aura",
+          "associated": ["Nausea", "Light sensitivity", "Sound sensitivity"]
+        }
+      },
+      "treatment": {
+        "immediate": [
+          "Rest in quiet, dark room",
+          "Drink water",
+          "Apply cold compress to forehead"
+        ],
+        "medications": [
+          {
+            "name": "Ibuprofen",
+            "dosage": "400mg every 6 hours",
+            "max_daily": "1200mg"
+          },
+          {
+            "name": "Acetaminophen",
+            "dosage": "500-1000mg every 6 hours",
+            "max_daily": "3000mg"
+          },
+          {
+            "name": "Aspirin",
+            "dosage": "650mg every 4-6 hours",
+            "max_daily": "4000mg",
+            "notes": "Not for children under 16"
+          }
+        ]
+      },
+      "red_flags": [
+        "Sudden, severe headache (worst of life)",
+        "Headache with fever and stiff neck",
+        "Headache after head injury",
+        "Headache with confusion or weakness",
+        "Headache with vision changes"
+      ],
+      "when_to_seek_help": [
+        "Any red flag symptoms",
+        "New or different headache pattern",
+        "Headache not responding to treatment"
+      ]
+    },
+
+    "allergic_reactions": {
+      "id": "allergic_reactions",
+      "name": "Allergic Reactions",
+      "category": "immunological",
+      "severity": "mild_to_life_threatening",
+      "severity_levels": {
+        "mild": {
+          "symptoms": ["Localized hives", "Itching", "Minor swelling"],
+          "treatment": [
+            "Remove allergen if known",
+            "Antihistamine (diphenhydramine 25-50mg)",
+            "Cool compress for itching"
+          ]
+        },
+        "moderate": {
+          "symptoms": ["Widespread hives", "Facial swelling", "Nausea"],
+          "treatment": [
+            "Antihistamine immediately",
+            "Monitor for worsening",
+            "Prepare epinephrine if available"
+          ]
+        },
+        "severe_anaphylaxis": {
+          "symptoms": [
+            "Difficulty breathing",
+            "Swelling of throat/tongue",
+            "Rapid pulse",
+            "Dizziness/fainting",
+            "Severe nausea/vomiting"
+          ],
+          "treatment": [
+            "LIFE-THREATENING EMERGENCY",
+            "Administer epinephrine immediately (EpiPen to outer thigh)",
+            "Call for medical evacuation",
+            "Lay person flat with legs elevated (if breathing)",
+            "Monitor airway",
+            "Second epinephrine dose after 5-15 minutes if needed",
+            "Give antihistamine if able to swallow"
+          ]
+        }
+      },
+      "common_marine_allergens": [
+        "Shellfish",
+        "Fish",
+        "Jellyfish stings",
+        "Insect stings",
+        "Latex",
+        "Medications"
+      ]
+    },
+
+    "dental_emergencies": {
+      "id": "dental_emergencies",
+      "name": "Dental Emergencies",
+      "category": "dental",
+      "severity": "varies",
+      "types": {
+        "toothache": {
+          "treatment": [
+            "Rinse mouth with warm salt water",
+            "Floss to remove any trapped debris",
+            "Apply clove oil to affected area",
+            "Pain relievers (ibuprofen preferred)",
+            "Cold compress on cheek"
+          ]
+        },
+        "knocked_out_tooth": {
+          "treatment": [
+            "Handle tooth by crown only (not root)",
+            "Rinse gently with water (no scrubbing)",
+            "Try to reinsert into socket",
+            "If unable, store in milk or saliva",
+            "Seek dental care within 1 hour"
+          ]
+        },
+        "broken_tooth": {
+          "treatment": [
+            "Save any pieces",
+            "Rinse mouth with warm water",
+            "Apply gauze if bleeding",
+            "Cold compress for swelling",
+            "Cover sharp edge with dental wax or sugar-free gum",
+            "Pain medication as needed"
+          ]
+        },
+        "lost_filling": {
+          "treatment": [
+            "Clean the cavity",
+            "Temporary filling material (available in dental kits)",
+            "Clove oil for pain",
+            "Avoid chewing on that side"
+          ]
+        }
+      },
+      "when_to_seek_help": [
+        "Severe pain not relieved by medication",
+        "Signs of abscess (fever, facial swelling)",
+        "Uncontrolled bleeding",
+        "Knocked out permanent tooth (time-sensitive)"
+      ]
+    },
+
+    "urinary_tract_infection": {
+      "id": "uti",
+      "name": "Urinary Tract Infection (UTI)",
+      "category": "urological",
+      "severity": "mild_to_moderate",
+      "symptoms": [
+        "Burning during urination",
+        "Frequent urination",
+        "Urgency",
+        "Cloudy or bloody urine",
+        "Lower abdominal pain",
+        "Fever (indicates possible kidney involvement)"
+      ],
+      "treatment": {
+        "supportive": [
+          "Increase fluid intake significantly",
+          "Urinate frequently",
+          "Avoid caffeine and alcohol"
+        ],
+        "medications": [
+          {
+            "name": "Phenazopyridine (Azo)",
+            "dosage": "200mg three times daily",
+            "duration": "Up to 2 days",
+            "notes": "Pain relief only - not an antibiotic. Will turn urine orange."
+          }
+        ],
+        "antibiotics_note": "UTIs typically require antibiotics. If suspected UTI, start increased fluids and plan for medical consultation."
+      },
+      "when_to_seek_help": [
+        "Fever or chills",
+        "Back pain (possible kidney infection)",
+        "Blood in urine",
+        "Symptoms not improving after 2 days",
+        "Pregnant women with any UTI symptoms"
+      ]
+    },
+
+    "jellyfish_stings": {
+      "id": "jellyfish_stings",
+      "name": "Jellyfish Stings",
+      "category": "marine_envenomation",
+      "severity": "mild_to_severe",
+      "symptoms": [
+        "Immediate burning pain",
+        "Red welts or tracks",
+        "Swelling",
+        "Itching",
+        "Muscle cramps (severe)",
+        "Nausea (severe)"
+      ],
+      "treatment": {
+        "do_not": [
+          "Do NOT rinse with fresh water (activates stinging cells)",
+          "Do NOT rub the area",
+          "Do NOT apply ice directly",
+          "Do NOT urinate on sting (myth)"
+        ],
+        "immediate": [
+          "Remove any visible tentacles with tweezers or gloved hand",
+          "Rinse with vinegar for 30+ seconds (except for Portuguese Man-of-War)",
+          "For Man-of-War: rinse with seawater only",
+          "Immerse in hot water (110-113F/43-45C) for 20-45 minutes",
+          "If no hot water, apply cold pack wrapped in cloth"
+        ],
+        "medications": [
+          {
+            "name": "Hydrocortisone cream",
+            "dosage": "Apply 2-3 times daily",
+            "notes": "For itching and inflammation"
+          },
+          {
+            "name": "Antihistamine",
+            "dosage": "Diphenhydramine 25-50mg",
+            "notes": "For itching and mild reaction"
+          },
+          {
+            "name": "Ibuprofen",
+            "dosage": "400mg every 6 hours",
+            "notes": "For pain"
+          }
+        ]
+      },
+      "when_to_seek_help": [
+        "Signs of allergic reaction",
+        "Difficulty breathing",
+        "Chest pain",
+        "Sting to face or genitals",
+        "Large area affected",
+        "Box jellyfish sting (life-threatening)"
+      ]
+    },
+
+    "fish_hook_injuries": {
+      "id": "fish_hook_injuries",
+      "name": "Fish Hook Injuries",
+      "category": "trauma",
+      "severity": "mild_to_moderate",
+      "removal_methods": {
+        "advance_and_cut": {
+          "description": "For hooks near surface",
+          "steps": [
+            "Clean the area",
+            "Push hook forward through skin until barb exits",
+            "Cut off barb with wire cutters",
+            "Back hook out the way it entered",
+            "Clean wound thoroughly"
+          ]
+        },
+        "string_yank": {
+          "description": "For simple hooks without exit point",
+          "steps": [
+            "Loop strong fishing line around hook bend",
+            "Press down on hook eye/shank to disengage barb",
+            "While pressing down, yank line parallel to skin surface",
+            "Clean wound thoroughly"
+          ]
+        },
+        "do_not_remove": {
+          "conditions": [
+            "Hook in eye or near eye",
+            "Hook in face or neck",
+            "Hook embedded in joint",
+            "Multiple hooks or treble hooks",
+            "Deep penetration"
+          ],
+          "action": "Cut line, stabilize hook, seek medical attention"
+        }
+      },
+      "aftercare": [
+        "Clean wound with soap and water",
+        "Apply antibiotic ointment",
+        "Tetanus consideration if not current",
+        "Watch for signs of infection"
+      ]
+    },
+
+    "constipation": {
+      "id": "constipation",
+      "name": "Constipation",
+      "category": "gastrointestinal",
+      "severity": "mild",
+      "common_causes_at_sea": [
+        "Dehydration",
+        "Change in diet",
+        "Reduced physical activity",
+        "Ignoring urge",
+        "Medication side effects"
+      ],
+      "treatment": {
+        "lifestyle": [
+          "Increase water intake",
+          "Eat high-fiber foods (fruits, vegetables, whole grains)",
+          "Regular physical activity",
+          "Don't ignore the urge"
+        ],
+        "medications": [
+          {
+            "name": "Psyllium fiber (Metamucil)",
+            "dosage": "1 tablespoon in water daily",
+            "notes": "Drink plenty of water"
+          },
+          {
+            "name": "Docusate sodium (Colace)",
+            "dosage": "100-200mg daily",
+            "notes": "Stool softener, takes 1-3 days"
+          },
+          {
+            "name": "Bisacodyl (Dulcolax)",
+            "dosage": "5-15mg at bedtime",
+            "notes": "Stimulant laxative, use short-term only"
+          },
+          {
+            "name": "Glycerin suppository",
+            "dosage": "1 suppository as needed",
+            "notes": "Works within 15-60 minutes"
+          }
+        ]
+      },
+      "when_to_seek_help": [
+        "No bowel movement for more than 7 days",
+        "Severe abdominal pain",
+        "Blood in stool",
+        "Vomiting with constipation",
+        "Inability to pass gas"
+      ]
+    },
+
+    "insomnia": {
+      "id": "insomnia",
+      "name": "Sleep Problems / Insomnia",
+      "category": "sleep",
+      "severity": "mild",
+      "causes_at_sea": [
+        "Watch schedule disruption",
+        "Vessel motion",
+        "Noise",
+        "Temperature",
+        "Anxiety",
+        "Caffeine"
+      ],
+      "treatment": {
+        "sleep_hygiene": [
+          "Maintain consistent sleep schedule when possible",
+          "Create dark sleeping environment",
+          "Use earplugs",
+          "Limit caffeine, especially after noon",
+          "Avoid screens before sleep",
+          "Keep cabin well-ventilated"
+        ],
+        "medications": [
+          {
+            "name": "Diphenhydramine (Benadryl)",
+            "dosage": "25-50mg at bedtime",
+            "notes": "May cause morning grogginess"
+          },
+          {
+            "name": "Melatonin",
+            "dosage": "1-5mg 30 minutes before sleep",
+            "notes": "Helps with circadian rhythm adjustment"
+          }
+        ]
+      },
+      "when_to_seek_help": [
+        "Chronic insomnia affecting function",
+        "Associated with depression or anxiety",
+        "Sleep apnea symptoms (snoring, gasping)"
+      ]
+    }
+  },
+
+  "symptom_checker": {
+    "description": "Decision tree for symptom assessment",
+    "usage": "Start with primary symptom, follow questions to narrow diagnosis",
+    "trees": {
+      "abdominal_pain": {
+        "location_upper": {
+          "with_heartburn": "Consider: Gastritis, GERD. Treatment: Antacids, avoid trigger foods",
+          "with_nausea": "Consider: Seasickness, food poisoning, gastritis",
+          "after_eating": "Consider: Gastritis, gallbladder (if right-sided)"
+        },
+        "location_lower": {
+          "right_lower": {
+            "with_fever": "CONCERN: Possible appendicitis. Monitor closely, prepare for evacuation.",
+            "without_fever": "Consider: Constipation, muscle strain, UTI (if female)"
+          },
+          "left_lower": "Consider: Constipation, diverticulitis (if over 40)",
+          "central_lower": "Consider: UTI, constipation, menstrual cramps"
+        },
+        "generalized": {
+          "with_diarrhea": "Consider: Food poisoning, gastroenteritis",
+          "with_constipation": "Consider: Constipation, bowel obstruction (if no gas passing)"
+        }
+      },
+      "chest_pain": {
+        "emergency_warning": "Chest pain can indicate heart attack. Take seriously.",
+        "with_shortness_of_breath": "EMERGENCY: Possible heart attack or pulmonary embolism. Aspirin 325mg if not allergic. Prepare evacuation.",
+        "with_exertion": "CONCERN: Possible cardiac issue. Rest, monitor, plan for evaluation.",
+        "sharp_worse_with_breathing": "Consider: Pleurisy, muscle strain, rib injury",
+        "with_heartburn": "Consider: GERD, hiatal hernia. Try antacids."
+      },
+      "shortness_of_breath": {
+        "sudden_onset": "EMERGENCY: Possible heart attack, PE, pneumothorax. Immediate evaluation needed.",
+        "with_wheezing": "Consider: Asthma, allergic reaction. Bronchodilator if available.",
+        "with_fever": "Consider: Pneumonia, bronchitis",
+        "gradual_onset": "Consider: Anemia, deconditioning, anxiety"
+      },
+      "fever": {
+        "with_cough": "Consider: Upper respiratory infection, bronchitis, pneumonia",
+        "with_urinary_symptoms": "Consider: UTI, kidney infection",
+        "with_abdominal_pain": "Consider: Appendicitis, diverticulitis, food poisoning",
+        "with_stiff_neck": "EMERGENCY: Possible meningitis. Immediate evacuation.",
+        "isolated": "Monitor, ensure hydration, treat symptoms"
+      }
+    }
+  },
+
+  "first_aid_photos": {
+    "note": "Photo references for first aid procedures",
+    "procedures": {
+      "bandaging": {
+        "description": "Proper bandaging techniques",
+        "images": [
+          {"name": "finger_bandage.jpg", "description": "Spiral finger bandage technique"},
+          {"name": "figure_eight.jpg", "description": "Figure-8 bandage for ankle/wrist"},
+          {"name": "head_bandage.jpg", "description": "Head bandage technique"},
+          {"name": "pressure_bandage.jpg", "description": "Pressure bandage for bleeding"}
+        ]
+      },
+      "splinting": {
+        "description": "Improvised splinting techniques",
+        "images": [
+          {"name": "arm_splint.jpg", "description": "Forearm splint with padding"},
+          {"name": "leg_splint.jpg", "description": "Lower leg splint"},
+          {"name": "finger_splint.jpg", "description": "Buddy taping for fingers"},
+          {"name": "sling.jpg", "description": "Arm sling technique"}
+        ]
+      },
+      "recovery_position": {
+        "description": "Safe positioning for unconscious person",
+        "images": [
+          {"name": "recovery_position.jpg", "description": "Recovery position steps"}
+        ]
+      }
+    }
+  }
+}

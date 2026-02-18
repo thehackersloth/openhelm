@@ -1,0 +1,16 @@
+# OpenHelm Grafana InfluxDB Datasource
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB
+    type: influxdb
+    access: proxy
+    url: http://localhost:{{ influxdb.port }}
+    database: {{ influxdb.database }}
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMode: GET
+      keepCookies: []

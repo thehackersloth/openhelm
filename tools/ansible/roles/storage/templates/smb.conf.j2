@@ -1,0 +1,96 @@
+# OpenHelm Samba Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+[global]
+   workgroup = OPENHELM
+   server string = OpenHelm NAS
+   server role = standalone server
+
+   # Security
+   security = user
+   map to guest = Bad User
+
+   # Logging
+   log file = /var/log/samba/log.%m
+   max log size = 1000
+   logging = file
+
+   # Performance
+   socket options = TCP_NODELAY IPTOS_LOWDELAY
+   read raw = yes
+   write raw = yes
+
+   # DNS/mDNS
+   dns proxy = no
+
+   # Apple Time Machine support (optional)
+   fruit:aapl = yes
+   fruit:model = MacSamba
+
+[Charts]
+   comment = Navigation Charts
+   path = {{ data_mount }}/charts
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[Logs]
+   comment = Navigation Logs
+   path = {{ data_mount }}/logs
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[Waypoints]
+   comment = Waypoints and Routes
+   path = {{ data_mount }}/waypoints
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[Media]
+   comment = Photos and Videos
+   path = {{ data_mount }}/media
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[Documents]
+   comment = Documents
+   path = {{ data_mount }}/documents
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[SignalK]
+   comment = Signal K Data
+   path = {{ data_mount }}/signalk
+   browseable = yes
+   read only = no
+   guest ok = no
+   valid users = {{ openhelm_user.name }}
+   create mask = 0664
+   directory mask = 0775
+
+[Backup]
+   comment = Cluster Backups
+   path = {{ backup_mount }}
+   browseable = yes
+   read only = yes
+   guest ok = no
+   valid users = {{ openhelm_user.name }}

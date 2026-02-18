@@ -1,0 +1,126 @@
+---
+# AI Inference - Pinned to ai-pi node with Hailo-8L
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-inference
+  namespace: openhelm
+  labels:
+    app: ai-inference
+    openhelm.io/component: ai
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-inference
+  template:
+    metadata:
+      labels:
+        app: ai-inference
+    spec:
+      # Pin to AI node with Hailo GPU
+      nodeSelector:
+        openhelm.io/role: ai
+        openhelm.io/gpu: hailo-8l
+      tolerations:
+        - key: "gpu"
+          operator: "Equal"
+          value: "hailo"
+          effect: "NoSchedule"
+      containers:
+        - name: inference-server
+          image: openhelm/ai-inference:latest
+          ports:
+            - containerPort: 8080
+              name: http
+            - containerPort: 50051
+              name: grpc
+          env:
+            - name: HAILO_DEVICE
+              value: "/dev/hailo0"
+            - name: MODEL_PATH
+              value: "/models"
+            - name: CONFIDENCE_THRESHOLD
+              value: "0.6"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          volumeMounts:
+            - name: hailo-device
+              mountPath: /dev/hailo0
+            - name: models
+              mountPath: /models
+              readOnly: true
+            - name: camera-frames
+              mountPath: /frames
+          securityContext:
+            privileged: true  # Required for Hailo device access
+      volumes:
+        - name: hailo-device
+          hostPath:
+            path: /dev/hailo0
+            type: CharDevice
+        - name: models
+          hostPath:
+            path: /opt/openhelm/models
+            type: Directory
+        - name: camera-frames
+          emptyDir:
+            medium: Memory
+            sizeLimit: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-inference
+  namespace: openhelm
+spec:
+  selector:
+    app: ai-inference
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+    - name: grpc
+      port: 50051
+      targetPort: 50051
+---
+# Object Detection DaemonSet - cameras feed to AI node
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: camera-capture
+  namespace: openhelm
+spec:
+  selector:
+    matchLabels:
+      app: camera-capture
+  template:
+    metadata:
+      labels:
+        app: camera-capture
+    spec:
+      containers:
+        - name: capture
+          image: openhelm/camera-capture:latest
+          env:
+            - name: AI_INFERENCE_HOST
+              value: "ai-inference.openhelm.svc.cluster.local"
+            - name: CAMERA_DEVICE
+              value: "/dev/video0"
+            - name: FRAME_RATE
+              value: "5"
+          volumeMounts:
+            - name: camera
+              mountPath: /dev/video0
+          securityContext:
+            privileged: true
+      volumes:
+        - name: camera
+          hostPath:
+            path: /dev/video0
+            type: CharDevice

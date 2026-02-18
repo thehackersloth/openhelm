@@ -1,0 +1,323 @@
+---
+# OpenHelm Common Role - Tasks
+# Applied to all nodes in the cluster
+
+# =============================================================================
+# System Configuration
+# =============================================================================
+
+- name: Set hostname
+  ansible.builtin.hostname:
+    name: "{{ node_hostname }}"
+  notify: Reboot if required
+  tags:
+    - hostname
+
+- name: Update /etc/hosts with hostname
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: '^127\.0\.1\.1'
+    line: "127.0.1.1\t{{ node_hostname }}.{{ cluster_domain }}\t{{ node_hostname }}"
+    state: present
+  tags:
+    - hostname
+
+- name: Add cluster hosts to /etc/hosts
+  ansible.builtin.lineinfile:
+    path: /etc/hosts
+    regexp: "^{{ item.value }}"
+    line: "{{ item.value }}\t{{ item.key }}-node.{{ cluster_domain }}\t{{ item.key }}-node"
+    state: present
+  loop: "{{ network.nodes | dict2items }}"
+  tags:
+    - hostname
+
+# =============================================================================
+# System Updates and Base Packages
+# =============================================================================
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+  tags:
+    - packages
+
+- name: Upgrade all packages
+  ansible.builtin.apt:
+    upgrade: safe
+  when: system_upgrade | default(false)
+  tags:
+    - packages
+    - upgrade
+
+- name: Install base packages
+  ansible.builtin.apt:
+    name: "{{ base_packages }}"
+    state: present
+  tags:
+    - packages
+
+# =============================================================================
+# User Configuration
+# =============================================================================
+
+- name: Ensure openhelm user exists
+  ansible.builtin.user:
+    name: "{{ openhelm_user.name }}"
+    uid: "{{ openhelm_user.uid }}"
+    groups: "{{ openhelm_user.groups }}"
+    append: true
+    shell: "{{ openhelm_user.shell }}"
+    create_home: true
+    state: present
+  tags:
+    - users
+
+- name: Create .ssh directory
+  ansible.builtin.file:
+    path: "/home/{{ openhelm_user.name }}/.ssh"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0700'
+  tags:
+    - ssh
+
+- name: Configure SSH authorized keys
+  ansible.builtin.authorized_key:
+    user: "{{ openhelm_user.name }}"
+    key: "{{ item }}"
+    state: present
+  loop: "{{ ssh.authorized_keys | select() | list }}"
+  when: ssh.authorized_keys is defined and ssh.authorized_keys | length > 0
+  tags:
+    - ssh
+
+- name: Configure sudoers for openhelm user
+  ansible.builtin.lineinfile:
+    path: /etc/sudoers.d/openhelm
+    line: "{{ openhelm_user.name }} ALL=(ALL) NOPASSWD: ALL"
+    create: true
+    mode: '0440'
+    validate: 'visudo -cf %s'
+  tags:
+    - users
+
+# =============================================================================
+# SSH Hardening
+# =============================================================================
+
+- name: Configure SSH daemon
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: "{{ item.regexp }}"
+    line: "{{ item.line }}"
+    state: present
+    validate: 'sshd -t -f %s'
+  loop:
+    - { regexp: '^#?PermitRootLogin', line: "PermitRootLogin {{ ssh.permit_root_login }}" }
+    - { regexp: '^#?PasswordAuthentication', line: "PasswordAuthentication {{ ssh.password_authentication }}" }
+    - { regexp: '^#?PubkeyAuthentication', line: 'PubkeyAuthentication yes' }
+    - { regexp: '^#?ClientAliveInterval', line: 'ClientAliveInterval 60' }
+    - { regexp: '^#?ClientAliveCountMax', line: 'ClientAliveCountMax 3' }
+  notify: Restart SSH
+  tags:
+    - ssh
+    - security
+
+# =============================================================================
+# Static IP Configuration
+# =============================================================================
+
+- name: Configure static IP with dhcpcd
+  ansible.builtin.blockinfile:
+    path: /etc/dhcpcd.conf
+    block: |
+      # OpenHelm static IP configuration
+      interface eth0
+      static ip_address={{ ansible_host }}/24
+      static routers={{ network.gateway }}
+      static domain_name_servers={{ network.dns_servers | join(' ') }}
+    marker: "# {mark} ANSIBLE MANAGED - STATIC IP"
+    create: true
+  notify: Restart dhcpcd
+  tags:
+    - network
+
+# =============================================================================
+# Timezone and Locale
+# =============================================================================
+
+- name: Set timezone
+  community.general.timezone:
+    name: "{{ system.timezone }}"
+  tags:
+    - timezone
+
+- name: Configure locale
+  ansible.builtin.locale_gen:
+    name: "{{ system.locale }}"
+    state: present
+  tags:
+    - locale
+
+# =============================================================================
+# NTP/Chrony Configuration
+# =============================================================================
+
+- name: Configure chrony NTP
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony/chrony.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart chrony
+  tags:
+    - ntp
+
+- name: Ensure chrony is enabled and running
+  ansible.builtin.systemd:
+    name: chrony
+    enabled: true
+    state: started
+  tags:
+    - ntp
+
+# =============================================================================
+# Hardware Watchdog
+# =============================================================================
+
+- name: Enable hardware watchdog in config.txt
+  ansible.builtin.lineinfile:
+    path: /boot/firmware/config.txt
+    regexp: '^#?dtparam=watchdog'
+    line: 'dtparam=watchdog=on'
+    state: present
+  notify: Reboot if required
+  tags:
+    - watchdog
+
+- name: Configure watchdog daemon
+  ansible.builtin.template:
+    src: watchdog.conf.j2
+    dest: /etc/watchdog.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart watchdog
+  tags:
+    - watchdog
+
+- name: Enable watchdog service
+  ansible.builtin.systemd:
+    name: watchdog
+    enabled: true
+    state: started
+  when: watchdog.enabled | default(true)
+  tags:
+    - watchdog
+
+# =============================================================================
+# Avahi/mDNS Configuration
+# =============================================================================
+
+- name: Configure Avahi daemon
+  ansible.builtin.template:
+    src: avahi-daemon.conf.j2
+    dest: /etc/avahi/avahi-daemon.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart avahi
+  tags:
+    - avahi
+
+- name: Create Avahi service file for node
+  ansible.builtin.template:
+    src: avahi-service.xml.j2
+    dest: "/etc/avahi/services/{{ node_role }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart avahi
+  tags:
+    - avahi
+
+- name: Enable Avahi daemon
+  ansible.builtin.systemd:
+    name: avahi-daemon
+    enabled: true
+    state: started
+  when: avahi.enabled | default(true)
+  tags:
+    - avahi
+
+# =============================================================================
+# Firewall Configuration
+# =============================================================================
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+    policy: deny
+  tags:
+    - firewall
+
+- name: Allow common firewall ports
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall.common_ports }}"
+  tags:
+    - firewall
+
+- name: Allow cluster network
+  community.general.ufw:
+    rule: allow
+    from_ip: "{{ network.subnet }}"
+    comment: "Allow cluster network"
+  tags:
+    - firewall
+
+# =============================================================================
+# Kernel Parameters
+# =============================================================================
+
+- name: Configure kernel parameters
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/99-openhelm.conf
+    reload: true
+  loop:
+    - { name: 'net.core.rmem_max', value: '16777216' }
+    - { name: 'net.core.wmem_max', value: '16777216' }
+    - { name: 'net.ipv4.tcp_rmem', value: '4096 87380 16777216' }
+    - { name: 'net.ipv4.tcp_wmem', value: '4096 65536 16777216' }
+    - { name: 'vm.swappiness', value: '10' }
+  tags:
+    - kernel
+
+# =============================================================================
+# Create OpenHelm directories
+# =============================================================================
+
+- name: Create OpenHelm data directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  loop:
+    - /opt/openhelm
+    - /opt/openhelm/config
+    - /opt/openhelm/data
+    - /opt/openhelm/logs
+    - /opt/openhelm/scripts
+  tags:
+    - directories

@@ -1,0 +1,25 @@
+[Unit]
+Description=Signal K Server
+Documentation=https://signalk.org
+After=network.target
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+WorkingDirectory=/var/lib/signalk
+ExecStart=/usr/bin/signalk-server -c /var/lib/signalk
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+Environment=NODE_ENV=production
+
+# Security
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/signalk
+
+[Install]
+WantedBy=multi-user.target

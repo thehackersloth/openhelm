@@ -1,0 +1,85 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Radar Interface HAT v1.0
+# Interfaces with Furuno and Garmin radars
+# Supports: Ethernet radars (direct), Analog video radars (digitizer)
+# Total BOM cost: ~$75 (for analog video capture)
+# Ethernet radars need software only - no HAT required
+
+# ==================== RADAR VIDEO DIGITIZER ====================
+# For older analog video output radars
+# Newer Ethernet radars (Furuno DRS, Garmin xHD) connect directly to Pi
+
+# Video ADC (for analog radar video)
+U1,1,ADV7180 Video Decoder,Analog Devices,ADV7180BCPZ,ADV7180BCPZ-ND,$12.50,10-bit video ADC
+Y1,1,28.63636MHz Crystal,Abracon,ABM8-28.63636MHZ-B2-T,535-9094-1-ND,$0.55,Video clock
+C1,2,22pF 0402,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+C2,6,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ADV7180 bypass
+
+# Video Input Conditioning
+U2,1,MAX4090 Video Buffer,Analog Devices,MAX4090EUK+T,MAX4090EUK+TCT-ND,$2.85,75 ohm video buffer
+R1,1,75R 0402,Yageo,RC0402FR-0775RL,311-75.0LRCT-ND,$0.10,Termination
+
+# Trigger/Sync Input (radar heading pulse)
+U3,1,SN74LVC1G17 Schmitt,TI,SN74LVC1G17DBVR,296-11602-1-ND,$0.45,Trigger conditioning
+R2,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Pull-up
+
+# ==================== ETHERNET INTERFACE ====================
+# Most modern radars use Ethernet - handled by Pi directly
+# This section for dedicated radar network isolation
+
+# Ethernet Switch (isolate radar network)
+U4,1,KSZ8795 5-port Switch,Microchip,KSZ8795CLXCC,KSZ8795CLXCC-ND,$8.95,Managed switch
+Y2,1,25MHz Crystal,Abracon,ABM8-25.000MHZ-B2-T,535-9093-1-ND,$0.45,Switch clock
+C3,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Switch bypass
+
+# Ethernet Magnetics
+T1,2,HX1188NL Magnetics,Pulse,HX1188NL,553-1025-1-ND,$3.25,10/100 Ethernet
+J1,2,RJ45 with LEDs,Amphenol,RJHSE-5380,RJHSE-5380-ND,$2.45,Radar ports
+
+# ==================== FPGA FOR VIDEO PROCESSING ====================
+# Real-time radar sweep to cartesian conversion
+
+U5,1,ICE40UP5K FPGA,Lattice,ICE40UP5K-SG48I,220-2108-ND,$6.95,Radar video processing
+C4,6,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,FPGA bypass
+C5,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,FPGA bulk
+
+# FPGA Configuration Flash
+U6,1,W25Q32JV Flash,Winbond,W25Q32JVSSIQ,W25Q32JVSSIQ-ND,$0.65,FPGA config
+
+# ==================== MCU ====================
+
+U7,1,ESP32-S3-WROOM-1,Espressif,ESP32-S3-WROOM-1-N8,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50,Main controller
+C6,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ESP32 bypass
+C7,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,ESP32 bulk
+
+# ==================== POWER ====================
+
+U8,1,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,5V main
+L1,1,2.2uH Inductor,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C8,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+U9,1,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,3.3V for logic
+U10,1,AP2112K-1.2 LDO,Diodes Inc,AP2112K-1.2TRG1,AP2112K-1.2TRG1DICT-ND,$0.45,1.2V for FPGA
+C9,4,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+D1,1,SS34 Schottky,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+F1,1,2A PTC Fuse,Littelfuse,1206L200THYR,F6633CT-ND,$0.65,Overcurrent
+
+# ==================== CONNECTORS ====================
+
+J2,1,BNC Video In,Amphenol,31-71-RFX,ARF1065-ND,$4.50,Analog radar video
+J3,1,BNC Trigger In,Amphenol,31-71-RFX,ARF1065-ND,$4.50,Heading pulse
+J4,1,40-pin GPIO,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT header
+J5,1,USB-C,GCT,USB4110-GF-A,2073-USB4110-GF-ACT-ND,$0.85,Power/data
+
+# ==================== STATUS ====================
+
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power
+LED2,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,Radar sync
+LED3,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,Target detected
+LED4,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,Collision warning
+R3,4,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current
+
+# ==================== MISC ====================
+
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting

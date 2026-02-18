@@ -1,0 +1,336 @@
+# ============================================================================
+# OpenHelm Complete Hardware Master Bill of Materials
+# ============================================================================
+# All open-source marine computing hardware for world-cruising sailboats
+# Generated from individual module BOMs
+# License: CERN-OHL-S-2.0
+# ============================================================================
+
+# ============================================================================
+# COST SUMMARY BY MODULE
+# ============================================================================
+Module,Estimated Cost,Category,Description
+Marine HAT,~$85,Core,NMEA/GPS/AIS interface
+Power HAT,~$45,Core,Power management/watchdog
+Storage HAT,~$55,Core,NVMe/SATA storage
+AI Carrier,~$65,Core,Hailo-8 AI accelerator
+VHF Transceiver,~$185,Communications,DIY backup VHF radio
+Radio Interface,~$55,Communications,Commercial radio control
+Satcom Interface,~$45,Communications,Iridium/inReach gateway
+Weather Receiver,~$95,Communications,NOAA/Navtex/WeatherFax
+Radar Interface,~$75,Sensors,Furuno/Garmin radar
+Sonar Interface,~$95,Sensors,CHIRP depth/fishfinder
+Wind Sensor,~$65,Sensors,Ultrasonic masthead
+AIS Transponder,~$85,Sensors,AIS receive + Class B TX
+PyPilot Controller,~$75,Control,Autopilot drive
+Engine Monitor,~$65,Control,Engine instrumentation
+Radar Breakout,~$45,Adapters,Legacy radar connectors
+Transducer Breakout,~$35,Adapters,All transducer types
+# ----------------------------------------------------------------------------
+TOTAL HARDWARE,~$1200,,Complete system (excl. external equipment)
+# ============================================================================
+
+# ============================================================================
+# FREQUENTLY USED COMPONENTS (Common across modules)
+# ============================================================================
+Reference,Qty,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Used In
+
+# MCUs
+MCU-STM32G0,5,STM32G071RBT6 MCU,STMicroelectronics,STM32G071RBT6,497-18298-ND,$4.85,"AIS, Engine, Sonar, Wind"
+MCU-STM32G4,2,STM32G474RET6 MCU,STMicroelectronics,STM32G474RET6,497-STM32G474RET6-ND,$8.95,"VHF, Sonar"
+MCU-ESP32S3,4,ESP32-S3-WROOM-1-N8,Espressif,ESP32-S3-WROOM-1-N8,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50,"Weather, Satcom, Radar"
+MCU-ATMEGA,1,ATmega328P-AU,Microchip,ATMEGA328P-AU,ATMEGA328P-AU-ND,$3.25,PyPilot
+
+# GPS Modules
+GPS-M10,4,u-blox MAX-M10S GPS,u-blox,MAX-M10S,672-MAX-M10S-ND,$18.50,"Marine HAT, AIS, VHF"
+GPS-ANT,4,GPS Ceramic Antenna,Taoglas,AP.25F.07.0054A,931-1258-ND,$8.50,"Marine HAT, AIS, VHF"
+
+# Power Regulators
+REG-TPS62160,6,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,"Weather, Satcom, Radar, Sonar, Wind"
+REG-AP2112-33,8,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,"Marine, VHF, Satcom, Radar, Sonar, Wind"
+REG-AMS1117,3,AMS1117-3.3 LDO,AMS,AMS1117-3.3,AMS1117-3.3CT-ND,$0.45,"AIS, Engine, Weather"
+REG-LM2596,4,LM2596 5V Buck Module,Generic,LM2596,N/A - Amazon,$3.50,"AIS, PyPilot, Engine, Radio"
+
+# CAN/NMEA 2000
+CAN-MCP2562,3,MCP2562 CAN Transceiver,Microchip,MCP2562-E/SN,MCP2562-E/SN-ND,$1.45,"Marine HAT, Engine"
+CAN-MCP2515,1,MCP2515 CAN Controller,Microchip,MCP2515-I/SO,MCP2515-I/SO-ND,$1.95,Marine HAT
+
+# Audio Codecs
+AUDIO-WM8731,2,WM8731 Audio Codec,Cirrus Logic,WM8731SEDS/V,WM8731SEDS/V-ND,$6.25,"VHF, Radio Interface"
+
+# FPGAs
+FPGA-ICE40,2,ICE40UP5K FPGA,Lattice,ICE40UP5K-SG48I,220-2108-ND,$6.95,"Radar, Sonar"
+
+# ADCs
+ADC-AD9226,1,AD9226 12-bit 65MSPS,Analog Devices,AD9226ARSZ,AD9226ARSZ-ND,$15.50,Sonar
+ADC-ADS1115,4,ADS1115 16-bit 4ch ADC,TI,ADS1115IDGSR,296-24934-1-ND,$4.85,"PyPilot, Engine (x2)"
+
+# Current Monitors
+PWR-INA219,6,INA219 Current Monitor,TI,INA219AIDGKR,INA219AIDGKR-ND,$2.85,"Power HAT (x4), Engine, Marine HAT"
+PWR-INA226,1,INA226 Hi-precision,TI,INA226AIDGSR,INA226AIDGSR-ND,$3.75,Power HAT
+
+# Connectors (Pi Interface)
+CONN-GPIO40,16,40-pin GPIO Header,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,All HATs
+
+# M12 NMEA 2000 Connectors
+CONN-N2K,4,M12 5-pin Male,TE,1838893-2,1838893-2-ND,$8.50,"Marine, Engine, VHF, PyPilot"
+
+# Common Passives
+CAP-100NF-0402,200,100nF 0402 X7R,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,All modules
+CAP-10UF-0805,50,10uF 0805 X5R,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,All modules
+CAP-22UF-10V,20,22uF 10V 0805,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck outputs
+RES-10K-0402,50,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,All modules
+RES-330R-0402,30,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED resistors
+
+# Protection
+TVS-SMBJ30A,5,TVS 30V Diode,Littelfuse,SMBJ30A,SMBJ30ALFCT-ND,$0.45,Power inputs
+DIODE-SS34,8,SS34 Schottky 3A,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+
+# Crystals
+XTAL-8MHZ,5,8MHz Crystal,Abracon,ABM8-8.000MHZ-B2-T,535-9086-1-ND,$0.45,STM32 MCUs
+XTAL-12MHZ,2,12.288MHz Crystal,Abracon,ABM8-12.288MHZ-B2-T,535-9088-1-ND,$0.45,Audio codecs
+
+# Mounting Hardware
+STANDOFF-M25,64,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,All HATs (4 each)
+
+# ============================================================================
+# DETAILED BOM BY MODULE
+# ============================================================================
+
+# ----------------------------------------------------------------------------
+# MARINE HAT (~$85)
+# ----------------------------------------------------------------------------
+Category,Reference,Qty,Description,DigiKey PN,Unit Price
+MARINE,U1,1,TPS562201 5V 2A Buck,296-50412-1-ND,$1.45
+MARINE,U2,1,AP2112K-3.3 LDO,AP2112K-3.3TRG1DICT-ND,$0.45
+MARINE,U3,1,Si8641 Quad Isolator,SI8641BD-B-IS-ND,$3.85
+MARINE,U4,1,MAX3232 RS232,MAX3232CSE+-ND,$2.95
+MARINE,U5,1,MCP2515 CAN Controller,MCP2515-I/SO-ND,$1.95
+MARINE,U6,1,MCP2562 CAN Transceiver,MCP2562-E/SN-ND,$1.25
+MARINE,U7,1,INA219 Power Monitor,INA219AIDGKR-ND,$2.85
+MARINE,U8,1,BME280 Environmental,828-1063-1-ND,$5.50
+MARINE,U9,1,MAX-M10S GPS,672-MAX-M10S-ND,$18.50
+MARINE,ANT1,1,GPS Ceramic Antenna,931-1258-ND,$8.50
+MARINE,J4,1,M12 5-pin N2K,1838893-2-ND,$8.50
+MARINE,J6,1,40-pin GPIO,SAM1092-20-ND,$3.85
+MARINE,PCB,1,4-layer 65x56mm,Custom,$5.00
+
+# ----------------------------------------------------------------------------
+# POWER HAT (~$45)
+# ----------------------------------------------------------------------------
+POWER,J1,1,Anderson PP45 Connector,WM3900-ND,$5.85
+POWER,U1,1,TPS2HB16-Q1 Smart Switch,296-TPS2HB16AQPWPRQ1CT-ND,$4.50
+POWER,U2-U5,4,INA219 Power Monitors,INA219AIDGKR-ND,$2.85
+POWER,U6,1,LM2596S-5.0 Buck,LM2596S-5.0/NOPB-ND,$2.95
+POWER,U7,1,ATtiny85 Watchdog,ATTINY85-20SU-ND,$1.45
+POWER,U8,1,INA226 Battery Monitor,INA226AIDGSR-ND,$3.75
+POWER,U9,1,DS3231S RTC,DS3231S#-ND,$8.50
+POWER,J8,1,40-pin GPIO,S7123-ND,$2.25
+POWER,PCB,1,4-layer 65x56mm Heavy Cu,Custom,$6.00
+
+# ----------------------------------------------------------------------------
+# STORAGE HAT (~$55)
+# ----------------------------------------------------------------------------
+STORAGE,J1-J2,2,M.2 Key M Socket,WM14376CT-ND,$4.25
+STORAGE,U1,1,ASM2824 PCIe Switch,LCSC/Mouser,$25.00
+STORAGE,U2,1,TPS568230 3.3V 8A Buck,296-TPS568230RVCR-ND,$3.25
+STORAGE,U3,1,JMS586 SATA-USB,LCSC,$8.50
+STORAGE,J3,1,FPC 22-pin PCIe,WM21927CT-ND,$2.45
+STORAGE,PCB,1,4-layer 85x85mm,Custom,$9.00
+
+# ----------------------------------------------------------------------------
+# AI CARRIER (~$65)
+# ----------------------------------------------------------------------------
+AI,J1,1,M.2 Key A+E Socket,WM14375CT-ND,$3.85
+AI,U1,1,PI3EQX8904 Redriver,PI3EQX8904ZHEX-ND,$2.85
+AI,U2,1,TPS62135 3.3V Buck,296-TPS62135RGXT-ND,$2.95
+AI,U3,1,TPS62088 1.8V Buck,296-TPS62088DSGR-ND,$1.85
+AI,U6,1,TCA9548A I2C Mux,296-24579-1-ND,$2.15
+AI,J4-J7,4,FPC 15-pin CSI,WM11439CT-ND,$1.85
+AI,HS1,1,20x20x10mm Heatsink,294-1062-ND,$2.15
+AI,PCB,1,4-layer 85x56mm,Custom,$7.50
+AI,--,1,Hailo-8L Module (separate),Hailo Direct,$99.00
+
+# ----------------------------------------------------------------------------
+# VHF TRANSCEIVER (~$185)
+# ----------------------------------------------------------------------------
+VHF,U1,1,ADF7021 Transceiver,ADF7021BCPZ-ND,$8.95
+VHF,Y1,1,TCXO 19.68MHz 0.5ppm,535-13419-1-ND,$4.25
+VHF,U2,1,RF2126 Driver Amp,RF2126PCK-TR7CT-ND,$3.85
+VHF,U3,1,MRF9120 25W PA,568-15128-1-ND,$24.50
+VHF,U4,1,PE4259 RF Switch,PE4259-63CT-ND,$1.85
+VHF,U5,1,BGA622 LNA,BGA622N6E6327XTSA1CT-ND,$1.45
+VHF,FL1,1,156MHz SAW Filter,490-5930-1-ND,$3.85
+VHF,U6,1,WM8731 Audio Codec,WM8731SEDS/V-ND,$6.25
+VHF,U9,1,STM32G474RET6 MCU,497-STM32G474RET6-ND,$8.95
+VHF,U11,1,MAX-M10S GPS,672-MAX-M10S-ND,$18.50
+VHF,DISP1,1,1.8" TFT Display,1528-1244-ND,$18.50
+VHF,HS1,1,25W Heatsink,HS101-ND,$3.50
+VHF,PCB,1,6-layer 100x80mm,Custom,$15.00
+
+# ----------------------------------------------------------------------------
+# RADIO INTERFACE (~$55)
+# ----------------------------------------------------------------------------
+RADIO,U1,1,WM8731 Audio Codec,WM8731SEDS/V-ND,$6.25
+RADIO,U2,1,SSM2167 Mic Preamp,SSM2167-1RMZ-R7CT-ND,$2.85
+RADIO,U3,1,TPA6130A2 Headphone Amp,296-35331-1-ND,$2.15
+RADIO,U4,1,MAX3232 RS232,MAX3232CSE+-ND,$2.95
+RADIO,U5,1,IL712 Audio Isolator,IL712-3E-ND,$4.25
+RADIO,T1,1,Audio Transformer,237-1969-ND,$3.85
+RADIO,U8,1,USB2514B Hub,USB2514B-I/ML-ND,$3.85
+RADIO,J7,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# SATCOM INTERFACE (~$45)
+# ----------------------------------------------------------------------------
+SATCOM,U1,1,USB2514B Hub,USB2514B-I/ML-ND,$3.85
+SATCOM,U2,1,ESP32-S3-WROOM-1,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50
+SATCOM,U3,1,MAX3232 RS232,MAX3232CSE+-ND,$2.95
+SATCOM,U4,1,CP2102N USB-UART,336-5889-1-ND,$2.95
+SATCOM,U6,1,TPS62160 Buck,296-38606-1-ND,$2.65
+SATCOM,U7,1,AP2112K-3.3 LDO,AP2112K-3.3TRG1DICT-ND,$0.45
+SATCOM,J5,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# WEATHER RECEIVER (~$95)
+# ----------------------------------------------------------------------------
+WEATHER,U1,1,USB2514B Hub,USB2514B-I/ML-ND,$3.85
+WEATHER,U2,1,SA612A Mixer,568-1018-1-ND,$2.45
+WEATHER,Y2,1,100MHz TCXO,535-13461-1-ND,$3.85
+WEATHER,L1,1,SLP-30+ HF LPF,Mini-Circuits,$8.50
+WEATHER,U3,1,BGA420 LNA,BGA420-ND,$0.95
+WEATHER,U4,1,SPF5189Z 1.7GHz LNA,1465-SPF5189ZCT-ND,$3.95
+WEATHER,U5,1,PCM1808 Audio ADC,296-25468-1-ND,$3.85
+WEATHER,U6,1,ESP32-S3-WROOM-1,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50
+WEATHER,J7,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# RADAR INTERFACE (~$75)
+# ----------------------------------------------------------------------------
+RADAR,U1,1,ADV7180 Video Decoder,ADV7180BCPZ-ND,$12.50
+RADAR,U2,1,MAX4090 Video Buffer,MAX4090EUK+TCT-ND,$2.85
+RADAR,U4,1,KSZ8795 Ethernet Switch,KSZ8795CLXCC-ND,$8.95
+RADAR,T1,2,HX1188NL Magnetics,553-1025-1-ND,$3.25
+RADAR,U5,1,ICE40UP5K FPGA,220-2108-ND,$6.95
+RADAR,U7,1,ESP32-S3-WROOM-1,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50
+RADAR,U8,1,TPS62160 Buck,296-38606-1-ND,$2.65
+RADAR,J4,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# SONAR INTERFACE (~$95)
+# ----------------------------------------------------------------------------
+SONAR,U1,1,DRV8870 TX Driver,296-41058-1-ND,$3.45
+SONAR,T1,1,1:10 Pulse Transformer,553-1028-ND,$4.50
+SONAR,U2,1,AD8331 VGA,AD8331ARQZ-ND,$8.95
+SONAR,U3,1,MAX7401 LPF,MAX7401CSA+-ND,$4.95
+SONAR,U4,1,AD9226 12-bit ADC,AD9226ARSZ-ND,$15.50
+SONAR,U5,1,REF5025 Reference,296-17766-1-ND,$3.85
+SONAR,U6,1,ICE40UP5K FPGA,220-2108-ND,$6.95
+SONAR,U8,1,STM32G474RET6 MCU,497-STM32G474RET6-ND,$8.95
+SONAR,J1,1,10-pin Airmar Connector,A135979-ND,$12.50
+SONAR,J3,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# WIND SENSOR (~$65)
+# ----------------------------------------------------------------------------
+WIND,U1,4,40kHz Ultrasonic Transducer,490-6482-ND,$4.95
+WIND,U2,1,MAX232 Driver,MAX232CSE+-ND,$2.95
+WIND,U3,2,AD8544 Quad Op-Amp,AD8544ARZ-ND,$3.85
+WIND,U4,1,LM339 Comparator,296-1393-1-ND,$0.65
+WIND,U5,1,STM32G071 MCU,497-STM32G071RBT6-ND,$3.95
+WIND,U6,1,SHT40 Temp/Humidity,1649-SHT40-AD1B-R3CT-ND,$2.65
+WIND,U7,1,BMM150 Magnetometer,828-BMM150CT-ND,$2.45
+WIND,U8,1,BMI088 IMU,828-BMI088CT-ND,$8.95
+WIND,U11,1,MAX485 RS-485,MAX485ESA+-ND,$2.25
+WIND,J2,1,M12 4-pin Masthead,APC1612-ND,$6.50
+
+# ----------------------------------------------------------------------------
+# AIS TRANSPONDER (~$85)
+# ----------------------------------------------------------------------------
+AIS,U1,1,RTL-SDR Module,eBay/AliExpress,$28.00
+AIS,L1,1,162MHz SAW Filter,490-5930-1-ND,$3.85
+AIS,U2,1,Si4463 TX (optional),SI4463-C2A-GMR-ND,$5.25
+AIS,U3,1,MAX-M10S GPS,672-MAX-M10S-ND,$18.50
+AIS,ANT2,1,GPS Ceramic Antenna,931-1258-ND,$8.50
+AIS,U4,1,STM32G071 MCU,497-18298-ND,$4.85
+AIS,J1,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# PYPILOT CONTROLLER (~$75)
+# ----------------------------------------------------------------------------
+PYPILOT,U1,1,ATmega328P-AU MCU,ATMEGA328P-AU-ND,$3.25
+PYPILOT,U2,1,BTS7960B H-Bridge Module,eBay/AliExpress,$12.50
+PYPILOT,U4,2,INA219 Current Monitor,296-23770-1-ND,$2.65
+PYPILOT,U5,1,ADS1115 ADC,296-24934-1-ND,$4.85
+PYPILOT,K1-K3,3,Omron G5LE-1 Relay,Z2351-ND,$3.25
+PYPILOT,SW1,1,E-Stop Button,EG4789-ND,$8.50
+PYPILOT,J3,1,M12 5-pin N2K,N/A - Marine,$8.50
+PYPILOT,J4-J5,2,Anderson PP45,N/A - Anderson,$4.50
+
+# ----------------------------------------------------------------------------
+# ENGINE MONITOR (~$65)
+# ----------------------------------------------------------------------------
+ENGINE,U1,1,STM32G071 MCU,497-18298-ND,$4.85
+ENGINE,U2,1,MCP2562 CAN,MCP2562-E/SN-ND,$1.45
+ENGINE,J1,1,M12 5-pin N2K,N/A - Marine,$8.50
+ENGINE,U3-U4,2,ADS1115 16-bit ADC,296-24934-1-ND,$4.85
+ENGINE,U6,1,MAX31855 Thermocouple,MAX31855KASA+TCT-ND,$6.85
+ENGINE,U7,1,FDC1004 Capacitive,296-39396-1-ND,$3.45
+ENGINE,U8,1,INA219 Current,296-23770-1-ND,$2.65
+ENGINE,U9,1,FM24CL16B FRAM,FM24CL16B-GTR-ND,$1.25
+ENGINE,J5,1,Deutsch DT06-6S,Waytek,$4.50
+ENGINE,J6,1,40-pin GPIO,SAM1092-20-ND,$3.85
+
+# ----------------------------------------------------------------------------
+# RADAR BREAKOUT (~$45)
+# ----------------------------------------------------------------------------
+RADAR-BO,J20,1,BNC Female Video,ARF1065-ND,$4.50
+RADAR-BO,J21,1,BNC Female Trigger,ARF1065-ND,$4.50
+RADAR-BO,J22,1,RJ45 Ethernet,RJHSE-5380-ND,$2.45
+RADAR-BO,U1,1,TPS55340 12V-24V Boost,296-29628-1-ND,$3.85
+RADAR-BO,U2,1,MAX4090 Video Buffer,MAX4090EUK+TCT-ND,$2.85
+RADAR-BO,T1,1,HX1188NL Ethernet,553-1025-1-ND,$3.25
+RADAR-BO,ENC1,1,IP65 Enclosure,HM962-ND,$12.50
+
+# ----------------------------------------------------------------------------
+# TRANSDUCER BREAKOUT (~$35)
+# ----------------------------------------------------------------------------
+XDCR-BO,J20,1,Airmar 10-pin Male,33-041-02,$32.00
+XDCR-BO,TB1,1,Terminal Block 10-pos,277-1669-ND,$4.50
+XDCR-BO,D1,4,BAV99 Clamp Diode,BAV99CT-ND,$0.15
+XDCR-BO,U1,1,MCP6001 Op-Amp,MCP6001T-I/OTCT-ND,$0.35
+XDCR-BO,U2,1,SN74LVC1G17 Schmitt,296-11602-1-ND,$0.45
+XDCR-BO,U3,1,REF3033 3.3V Ref,296-21557-1-ND,$0.95
+XDCR-BO,U4,1,AP2112K-5.0 LDO,AP2112K-5.0TRG1DICT-ND,$0.45
+XDCR-BO,ENC1,1,IP67 Enclosure,HM961-ND,$8.50
+
+# ============================================================================
+# ORDERING NOTES
+# ============================================================================
+# 1. Most components available from DigiKey with part numbers listed
+# 2. Some specialty connectors (Airmar, Furuno, Anderson) direct from OEM
+# 3. RTL-SDR modules from eBay/AliExpress (~$28)
+# 4. BTS7960B modules from eBay/AliExpress (~$12)
+# 5. LM2596 buck modules from Amazon (~$3.50)
+# 6. Hailo-8L direct from Hailo/Arrow (~$99)
+# 7. Marine connectors (M12 N2K) from marine suppliers
+# 8. PCBs from OSHPark, JLCPCB, or PCBWay
+
+# ============================================================================
+# RECOMMENDED SPARES KIT (~$150 additional)
+# ============================================================================
+SPARE,FPC1,2,Pi 5 PCIe FPC Cable,WM25655-ND,$3.50
+SPARE,FUSE,10,Assorted ATO Fuses,Various,$0.50
+SPARE,CAP-100NF,50,100nF 0402,1276-1016-1-ND,$0.10
+SPARE,CAP-10UF,20,10uF 0805,1276-1096-1-ND,$0.15
+SPARE,RES-KIT,1,0402 Resistor Kit,Various,$15.00
+SPARE,LED-0603,10,Assorted 0603 LEDs,Various,$0.20
+SPARE,DIODE-SS34,5,SS34 Schottky,SS34FSCT-ND,$0.35
+SPARE,TVS,5,SMBJ30A TVS,SMBJ30ALFCT-ND,$0.45
+SPARE,STANDOFF,20,M2.5 Standoffs,732-12834-ND,$0.35
+SPARE,BT-CR1220,5,CR1220 RTC Battery,P189-ND,$0.65
+SPARE,USB-C,3,USB-C Receptacle,2073-USB4110-GF-ACT-ND,$0.85
+
+# ============================================================================
+# END OF MASTER BOM
+# ============================================================================

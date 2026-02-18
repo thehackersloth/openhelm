@@ -1,0 +1,30 @@
+---
+# OpenHelm Navigation Role - Handlers
+
+- name: Reload systemd
+  ansible.builtin.systemd:
+    daemon_reload: true
+
+- name: Restart signalk
+  ansible.builtin.systemd:
+    name: signalk
+    state: restarted
+
+- name: Restart pypilot
+  ansible.builtin.systemd:
+    name: pypilot
+    state: restarted
+
+- name: Restart gpsd
+  ansible.builtin.systemd:
+    name: gpsd
+    state: restarted
+
+- name: Reload udev
+  ansible.builtin.command: udevadm control --reload-rules
+  changed_when: true
+
+- name: Restart nmea-tcp
+  ansible.builtin.systemd:
+    name: nmea-tcp-server
+    state: restarted

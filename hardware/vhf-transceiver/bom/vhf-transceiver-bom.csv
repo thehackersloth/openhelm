@@ -1,0 +1,153 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm DIY Marine VHF Transceiver v1.0
+# Full marine VHF transceiver (25W TX, dual-watch RX)
+# Class D DSC capable with GPS integration
+# BACKUP RADIO - For emergency/secondary use
+# Total BOM cost: ~$185
+
+# ==================== RF TRANSCEIVER ====================
+
+# Main Transceiver IC - ADF7021 or CMX7164
+U1,1,ADF7021 Narrow-band Transceiver,Analog Devices,ADF7021BCPZ,ADF7021BCPZ-ND,$8.95,Narrow-band ISM transceiver 80-650MHz
+# Alternative: CMX7164 (more marine-specific but harder to source)
+
+# TCXO - Frequency stability critical for VHF
+Y1,1,TCXO 19.68MHz 0.5ppm,Abracon,ASTX-H11-19.6800MHZ-T,535-13419-1-ND,$4.25,Low phase noise for TX clarity
+C1,2,22pF 0402 NP0,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,TCXO load
+
+# VCO and PLL External Components
+L1,1,68nH 0402 RF,Murata,LQW15AN68NJ00D,490-6794-1-ND,$0.25,VCO tank inductor
+L2,1,33nH 0402 RF,Murata,LQW15AN33NJ00D,490-6787-1-ND,$0.25,PLL loop filter
+C2,4,100pF 0402 NP0,Yageo,CC0402JRNPO9BN101,311-1024-1-ND,$0.10,RF bypass
+C3,2,10nF 0402 X7R,Samsung,CL05B103KB5NNNC,1276-1015-1-ND,$0.10,PLL loop filter
+R1,2,1K 0402,Yageo,RC0402JR-071KL,311-1.0KJRCT-ND,$0.10,Bias
+
+# ==================== POWER AMPLIFIER ====================
+
+# Driver Stage
+U2,1,RF2126 Driver Amp,RFMD,RF2126PCK-TR7,RF2126PCK-TR7CT-ND,$3.85,+23dBm driver 100-1000MHz
+
+# Final Stage - 25W PA
+U3,1,MRF9120 RF Power FET,NXP,MRF9120LNR1,568-15128-1-ND,$24.50,25W PA for VHF (136-174MHz)
+# Alternative: RA30H1317M1 by Mitsubishi ($32)
+
+# PA Bias and Control
+Q1,1,2N7002 N-FET,ON Semi,2N7002LT1G,2N7002LT1GOSCT-ND,$0.18,PA bias switching
+R2,1,10R 0805,Yageo,RC0805JR-0710RL,311-10JRCT-ND,$0.10,Bias resistor
+C4,2,100uF 25V,Panasonic,EEE-FK1E101P,P19577CT-ND,$0.75,PA decoupling
+
+# Output Matching Network
+L3,1,56nH 0805 High-Q,Coilcraft,0805HP-56N,0805HP-56NJLC,$0.85,PA match
+L4,1,39nH 0805 High-Q,Coilcraft,0805HP-39N,0805HP-39NJLC,$0.85,PA match
+C5,2,15pF 0805 NP0,Murata,GRM2165C1H150JA01,490-6267-1-ND,$0.15,PA match
+C6,2,33pF 0805 NP0,Murata,GRM2165C1H330JA01,490-6274-1-ND,$0.15,PA match
+
+# Low Pass Filter (Harmonic suppression)
+L5,3,47nH 0805,Murata,LQW18AN47NJ00D,490-4035-1-ND,$0.25,7-element Chebyshev LPF
+L6,2,27nH 0805,Murata,LQW18AN27NJ00D,490-4028-1-ND,$0.25,LPF
+C7,4,22pF 0805 NP0,Yageo,CC0805JRNPO9BN220,311-1104-1-ND,$0.12,LPF caps
+C8,2,56pF 0805 NP0,Yageo,CC0805JRNPO9BN560,311-1108-1-ND,$0.12,LPF caps
+
+# TX/RX Switch
+U4,1,PE4259 RF Switch,Peregrine,PE4259-63,PE4259-63CT-ND,$1.85,SPDT 50-3000MHz 0.5dB loss
+# Alternative: SKY13351-378LF
+
+# ==================== RECEIVER ====================
+
+# LNA - Low Noise Amplifier
+U5,1,BGA622 LNA,Infineon,BGA622N6E6327,BGA622N6E6327XTSA1CT-ND,$1.45,18dB gain 0.9dB NF
+C9,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,LNA bypass
+
+# SAW Filter for VHF band
+FL1,1,156MHz SAW Filter,Murata,SAFEA162MAL0F00,490-5930-1-ND,$3.85,VHF band selectivity
+# Note: Covers 156-162MHz marine band
+
+# Second Mixer/IF (handled by ADF7021)
+# ADF7021 has built-in IF processing
+
+# ==================== AUDIO PROCESSING ====================
+
+# Audio Codec
+U6,1,WM8731 Codec,Cirrus Logic,WM8731SEDS/V,WM8731SEDS/V-ND,$6.25,24-bit stereo codec
+Y2,1,12.288MHz Crystal,Abracon,ABM8-12.288MHZ-B2-T,535-9088-1-ND,$0.45,Audio clock
+C10,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Codec bypass
+
+# Microphone Preamp
+U7,1,SSM2167 Mic Preamp,Analog Devices,SSM2167-1RMZ-R7,SSM2167-1RMZ-R7CT-ND,$2.85,AGC mic preamp
+
+# Audio Power Amp (Speaker)
+U8,1,TPA2012D1 Stereo Amp,TI,TPA2012D1YZHR,296-35359-1-ND,$2.25,2.1W speaker driver
+
+# ==================== MCU - MAIN CONTROLLER ====================
+
+U9,1,STM32G474RET6,STMicroelectronics,STM32G474RET6,497-STM32G474RET6-ND,$8.95,ARM Cortex-M4 with DSP
+Y3,1,8MHz Crystal,Abracon,ABM8-8.000MHZ-B2-T,535-9086-1-ND,$0.45,MCU clock
+C11,2,22pF 0402,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+
+# External Flash (for voice prompts, channel memory)
+U10,1,W25Q128 128Mb Flash,Winbond,W25Q128JVSIQ,W25Q128JVSIQCT-ND,$2.15,Voice prompts storage
+
+# ==================== GPS MODULE ====================
+
+U11,1,MAX-M10S GPS,u-blox,MAX-M10S,672-MAX-M10S-ND,$18.50,For DSC position data
+ANT1,1,GPS Ceramic Antenna,Taoglas,AP.25F.07.0054A,931-1258-ND,$8.50,Onboard GPS
+C12,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,GPS bypass
+
+# ==================== DISPLAY & UI ====================
+
+DISP1,1,1.8" TFT 160x128,Adafruit,358,1528-1244-ND,$18.50,Color LCD
+# Alternative: 2.0" IPS 240x320
+
+# Encoder and Buttons
+SW1,1,Rotary Encoder w/Switch,Bourns,PEC11R-4215F-S0024,PEC11R-4215F-S0024-ND,$1.95,Channel/Volume
+SW2,5,6mm Tactile Switch,Omron,B3F-1000,SW400-ND,$0.35,Menu/PTT/16-9/Scan/SQL
+LED1,4,3mm LED Bi-color,Kingbright,WP59EGW,754-1221-ND,$0.35,TX/RX/DSC/PWR
+
+# ==================== POWER MANAGEMENT ====================
+
+# 12V Input Protection
+D1,1,TVS 30V,Littelfuse,SMBJ30A,SMBJ30ALFCT-ND,$0.45,Transient protection
+D2,1,SS54 Schottky,ON Semi,SS54,SS54FSCT-ND,$0.35,Reverse polarity
+F1,1,5A Fuse,Littelfuse,0453005.MR,F1016CT-ND,$0.55,Overcurrent protection
+
+# 5V Rail (for logic)
+U12,1,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,High efficiency 5V
+L7,1,2.2uH 2A,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C13,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+# 3.3V Rail
+U13,1,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,Clean 3.3V
+C14,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO bypass
+
+# PA Power Rail (needs heavy filtering)
+C15,4,100uF 35V,Panasonic,EEE-FK1V101P,P19571CT-ND,$0.95,PA bulk decoupling
+
+# ==================== CONNECTORS ====================
+
+J1,1,BNC Antenna,Amphenol,031-10-RFXG1,ARF1085-ND,$2.85,Antenna connector
+J2,1,3.5mm TRRS,CUI,SJ-43514,CP-43514-ND,$1.25,Headset/Mic
+J3,1,RJ45 Modular,Amphenol,RJHSE-5381,RJHSE-5381-ND,$1.25,NMEA 0183 I/O
+J4,1,M12 5-pin,TE,1838893-2,1838893-2-ND,$8.50,NMEA 2000
+J5,1,Anderson PP15,Anderson,1327G5,N/A,$2.50,12V power input
+J6,1,40-pin GPIO,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT header
+J7,1,DB9 Female,TE,5747840-4,A32092-ND,$2.15,External GPS/data
+
+# Speaker/Mic Connectors (waterproof)
+J8,1,8-pin MIC Connector,Hirose,HR10A-7P-8S,CKM10740-ND,$4.50,External mic option
+J9,1,Speaker Jack 3.5mm,CUI,SJ-3523-SMT,CP-3523SJCT-ND,$0.85,External speaker
+
+# ==================== MISC ====================
+
+# PCB
+PCB,1,6-layer 100x80mm,PCBWay,Custom,--,$15.00,4oz copper for PA ground
+
+# RF Shielding
+SHIELD1,1,SMD Shield Can,Wurth,36103205,732-3396-1-ND,$2.50,PA shielding
+SHIELD2,1,SMD Shield Can,Wurth,36103155,732-3391-1-ND,$2.15,RX shielding
+
+# Thermal
+HS1,1,Heatsink 25W,Aavid,501000,HS101-ND,$3.50,PA heatsink
+TH1,1,Thermal Pad 2mm,Bergquist,SIL-PAD K-10,BER209-ND,$1.25,PA thermal interface
+
+# Enclosure (optional - can 3D print)
+# See enclosures/vhf-radio/ for printable design

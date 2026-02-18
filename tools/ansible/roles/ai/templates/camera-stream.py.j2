@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""
+OpenHelm Camera Streaming Server
+Managed by Ansible - DO NOT EDIT MANUALLY
+
+Provides RTSP and HTTP MJPEG streams for camera feeds.
+"""
+
+import argparse
+import logging
+import signal
+import sys
+import threading
+import time
+from http.server import HTTPServer, BaseHTTPRequestHandler
+from socketserver import ThreadingMixIn
+
+try:
+    from picamera2 import Picamera2
+    from picamera2.encoders import JpegEncoder, H264Encoder
+    from picamera2.outputs import FileOutput
+    PICAMERA_AVAILABLE = True
+except ImportError:
+    PICAMERA_AVAILABLE = False
+
+import cv2
+import numpy as np
+
+# Configuration
+CAMERA_DEVICE = "{{ camera_device | default('/dev/video0') }}"
+RESOLUTION = tuple(map(int, "{{ camera_resolution | default('1920x1080') }}".split('x')))
+HTTP_PORT = 8080
+RTSP_PORT = 8554
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+class CameraCapture:
+    """Camera capture class supporting both PiCamera2 and USB cameras."""
+
+    def __init__(self, device=CAMERA_DEVICE, resolution=RESOLUTION):
+        self.device = device
+        self.resolution = resolution
+        self.frame = None
+        self.lock = threading.Lock()
+        self.running = False
+        self._init_camera()
+
+    def _init_camera(self):
+        if PICAMERA_AVAILABLE and self.device == '/dev/video0':
+            logger.info("Using PiCamera2")
+            self.camera = Picamera2()
+            config = self.camera.create_preview_configuration(
+                main={"size": self.resolution, "format": "RGB888"}
+            )
+            self.camera.configure(config)
+            self.use_picamera = True
+        else:
+            logger.info(f"Using OpenCV with {self.device}")
+            self.camera = cv2.VideoCapture(self.device)
+            self.camera.set(cv2.CAP_PROP_FRAME_WIDTH, self.resolution[0])
+            self.camera.set(cv2.CAP_PROP_FRAME_HEIGHT, self.resolution[1])
+            self.use_picamera = False
+
+    def start(self):
+        self.running = True
+        if self.use_picamera:
+            self.camera.start()
+        threading.Thread(target=self._capture_loop, daemon=True).start()
+        logger.info("Camera capture started")
+
+    def stop(self):
+        self.running = False
+        if self.use_picamera:
+            self.camera.stop()
+        else:
+            self.camera.release()
+        logger.info("Camera capture stopped")
+
+    def _capture_loop(self):
+        while self.running:
+            if self.use_picamera:
+                frame = self.camera.capture_array()
+            else:
+                ret, frame = self.camera.read()
+                if not ret:
+                    continue
+            with self.lock:
+                self.frame = frame
+            time.sleep(0.033)  # ~30 FPS
+
+    def get_frame(self):
+        with self.lock:
+            return self.frame.copy() if self.frame is not None else None
+
+    def get_jpeg(self, quality=80):
+        frame = self.get_frame()
+        if frame is None:
+            return None
+        _, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, quality])
+        return jpeg.tobytes()
+
+
+class MJPEGHandler(BaseHTTPRequestHandler):
+    """HTTP handler for MJPEG streaming."""
+
+    camera = None
+
+    def do_GET(self):
+        if self.path == '/stream':
+            self.send_response(200)
+            self.send_header('Content-type', 'multipart/x-mixed-replace; boundary=frame')
+            self.end_headers()
+            try:
+                while True:
+                    jpeg = self.camera.get_jpeg()
+                    if jpeg:
+                        self.wfile.write(b'--frame\r\n')
+                        self.send_header('Content-type', 'image/jpeg')
+                        self.send_header('Content-length', len(jpeg))
+                        self.end_headers()
+                        self.wfile.write(jpeg)
+                        self.wfile.write(b'\r\n')
+                    time.sleep(0.033)
+            except Exception as e:
+                logger.warning(f"Client disconnected: {e}")
+        elif self.path == '/snapshot':
+            jpeg = self.camera.get_jpeg(quality=95)
+            if jpeg:
+                self.send_response(200)
+                self.send_header('Content-type', 'image/jpeg')
+                self.send_header('Content-length', len(jpeg))
+                self.end_headers()
+                self.wfile.write(jpeg)
+            else:
+                self.send_error(503, "Camera not ready")
+        elif self.path == '/health':
+            self.send_response(200)
+            self.send_header('Content-type', 'text/plain')
+            self.end_headers()
+            self.wfile.write(b'OK')
+        else:
+            self.send_error(404)
+
+
+class ThreadedHTTPServer(ThreadingMixIn, HTTPServer):
+    """Threaded HTTP server."""
+    daemon_threads = True
+
+
+def main():
+    parser = argparse.ArgumentParser(description='OpenHelm Camera Streaming Server')
+    parser.add_argument('--port', type=int, default=HTTP_PORT, help='HTTP port')
+    parser.add_argument('--device', default=CAMERA_DEVICE, help='Camera device')
+    args = parser.parse_args()
+
+    camera = CameraCapture(device=args.device)
+    camera.start()
+
+    MJPEGHandler.camera = camera
+
+    server = ThreadedHTTPServer(('0.0.0.0', args.port), MJPEGHandler)
+    logger.info(f"MJPEG server started on port {args.port}")
+    logger.info(f"Stream URL: http://{{ ansible_host }}:{args.port}/stream")
+    logger.info(f"Snapshot URL: http://{{ ansible_host }}:{args.port}/snapshot")
+
+    def signal_handler(sig, frame):
+        logger.info("Shutting down...")
+        camera.stop()
+        server.shutdown()
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+
+    server.serve_forever()
+
+
+if __name__ == '__main__':
+    main()

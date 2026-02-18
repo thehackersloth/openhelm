@@ -1,0 +1,25 @@
+# OpenHelm Chrony NTP Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# NTP Servers
+{% for server in system.ntp_servers %}
+server {{ server }} iburst
+{% endfor %}
+
+# Use local clock as fallback when no NTP available (boat at sea)
+local stratum 10
+
+# Allow NTP clients on the local network
+allow {{ network.subnet }}
+
+# Record the rate at which the system clock gains/losses time
+driftfile /var/lib/chrony/chrony.drift
+
+# Allow system clock to be stepped in first 3 updates
+makestep 1.0 3
+
+# Enable kernel synchronization of real-time clock
+rtcsync
+
+# Log files
+logdir /var/log/chrony

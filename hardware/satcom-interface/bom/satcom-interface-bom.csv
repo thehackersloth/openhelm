@@ -1,0 +1,88 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Satellite Communication Interface HAT v1.0
+# Interfaces with Iridium GO!, Garmin inReach, IsatPhone
+# Provides: SMS/email gateway, SBD messaging, position reporting
+# Total BOM cost: ~$45
+
+# ==================== IRIDIUM GO! INTERFACE ====================
+# WiFi/BT connection to Iridium GO! device
+# Also supports wired USB connection for reliability
+
+# USB Hub (for Iridium GO USB connection)
+U1,1,USB2514B Hub,Microchip,USB2514B-I/ML,USB2514B-I/ML-ND,$3.85,4-port hub
+Y1,1,24MHz Crystal,Abracon,ABM8-24.000MHZ-B2-T,535-9092-1-ND,$0.45,Hub clock
+C1,2,22pF 0402,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+
+# USB-A Connectors for devices
+J1,1,USB-A Receptacle,Amphenol,UE27AC54100,UE27AC54100CT-ND,$0.95,Iridium GO
+J2,1,USB-A Receptacle,Amphenol,UE27AC54100,UE27AC54100CT-ND,$0.95,inReach/spare
+J3,1,USB-C Receptacle,GCT,USB4110-GF-A,2073-USB4110-GF-ACT-ND,$0.85,Power input
+
+# ==================== WiFi/BT FOR IRIDIUM GO ====================
+# ESP32 connects to Iridium GO WiFi hotspot
+
+U2,1,ESP32-S3-WROOM-1,Espressif,ESP32-S3-WROOM-1-N8,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50,WiFi + BT + USB
+C2,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ESP32 bypass
+C3,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,ESP32 bulk
+R1,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,EN pull-up
+
+# Antenna
+ANT1,1,2.4GHz Chip Antenna,Johanson,2450AT18B100E,712-1629-1-ND,$0.65,WiFi/BT antenna
+L1,1,3.3nH Inductor,Murata,LQW15AN3N3C00D,490-15915-1-ND,$0.15,Antenna match
+
+# ==================== SERIAL INTERFACE ====================
+# For direct serial connection to Iridium 9602/9603
+
+U3,1,MAX3232 RS232,Analog Devices,MAX3232CSE+,MAX3232CSE+-ND,$2.95,Level shifter
+C4,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Charge pump
+J4,1,DB9 Male,TE,5747840-5,A32093-ND,$2.15,Serial to Iridium modem
+
+# ==================== INREACH INTERFACE ====================
+# USB serial to Garmin inReach
+
+# USB to UART
+U4,1,CP2102N,Silicon Labs,CP2102N-A02-GQFN20,336-5889-1-ND,$2.95,USB-UART bridge
+C5,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,CP2102 bypass
+
+# ==================== IsatPhone INTERFACE ====================
+# USB charging and serial
+
+# USB Power Switch
+U5,1,TPS2051C,TI,TPS2051CDBVR,296-21261-1-ND,$0.85,USB power switch
+C6,1,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Bypass
+
+# ==================== POWER MANAGEMENT ====================
+
+# 5V Rail
+U6,1,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,5V for USB devices
+L2,1,2.2uH Inductor,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C7,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+# 3.3V Rail
+U7,1,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,3.3V LDO
+C8,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+# Input Protection
+D1,1,SS34 Schottky,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+F1,1,3A PTC,Littelfuse,1206L300THYR,F6634CT-ND,$0.75,Overcurrent
+
+# ==================== STATUS ====================
+
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power/Connected
+LED2,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,Iridium Signal
+LED3,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,Message TX
+LED4,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,Error/No Signal
+R2,4,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current
+
+# ==================== CONNECTORS ====================
+
+J5,1,40-pin GPIO,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT header
+J6,1,JST-XH 4-pin,JST,B4B-XH-A,455-2249-ND,$0.25,External alert
+
+# ==================== MISC ====================
+
+# SOS Button
+SW1,1,Red Tactile Button,E-Switch,TL3305CF260QG,EG4388CT-ND,$0.45,SOS activation
+# (Software confirmation required to prevent accidental SOS)
+
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting

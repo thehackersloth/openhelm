@@ -1,0 +1,14 @@
+[Unit]
+Description=NMEA TCP Server (NMEA 0183 over TCP)
+After=network.target
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+ExecStart=/usr/bin/socat TCP-LISTEN:10110,fork,reuseaddr FILE:/dev/nmea0,b4800,raw
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

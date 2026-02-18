@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenHelm AI API Service
+After=network.target
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+WorkingDirectory=/opt/openhelm/ai-api
+ExecStart=/usr/bin/python3 /opt/openhelm/ai-api/main.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Hailo device access
+SupplementaryGroups=video
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,107 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Ultrasonic Wind Sensor v1.0
+# Masthead-mount wind instrument
+# Measures: Apparent wind angle and speed
+# No moving parts - ultrasonic time-of-flight
+# Total BOM cost: ~$65
+
+# ==================== ULTRASONIC TRANSDUCERS ====================
+# 4 transducers in cross pattern for 2D wind measurement
+# 40 kHz marine-grade
+
+U1,4,40kHz Ultrasonic,Murata,MA40S4S,490-6482-ND,$4.95,Weatherproof transducer
+# These are combined TX/RX transducers
+# Mounted at 90° intervals on mast ring
+
+# ==================== ULTRASONIC DRIVER ====================
+
+# Transmit Driver
+U2,1,MAX232 Driver,Analog Devices,MAX232CSE+,MAX232CSE+-ND,$2.95,40kHz pulse driver
+C1,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Charge pump
+
+# TX Matching
+L1,4,2.2mH Inductor,Bourns,RLB0914-222KL,RLB0914-222KLCT-ND,$0.75,Resonant with transducer
+R1,4,1K 0402,Yageo,RC0402FR-071KL,311-1.00KLRCT-ND,$0.10,Current limit
+
+# ==================== RECEIVE FRONT END ====================
+
+# Low Noise Amplifier (one per channel)
+U3,2,AD8544 Quad Op-Amp,Analog Devices,AD8544ARZ,AD8544ARZ-ND,$3.85,4-channel each
+C2,8,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Bypass
+R2,8,100K 0402,Yageo,RC0402FR-07100KL,311-100KLRCT-ND,$0.10,Gain set
+R3,8,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Feedback
+
+# Bandpass Filter (40 kHz center)
+C3,8,10nF NP0,Murata,GRM1555C1H103JA01,490-3268-1-ND,$0.12,BPF caps
+R4,8,39K 0402,Yageo,RC0402FR-0739KL,311-39.0KLRCT-ND,$0.10,BPF resistors
+
+# Comparator (envelope detection)
+U4,1,LM339 Quad Comp,TI,LM339DR,296-1393-1-ND,$0.65,Zero-crossing detect
+R5,4,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Pull-up
+
+# ==================== MCU ====================
+
+U5,1,STM32G071 MCU,STMicroelectronics,STM32G071RBT6,497-STM32G071RBT6-ND,$3.95,Timer capture
+Y1,1,8MHz Crystal,Abracon,ABM8-8.000MHZ-B2-T,535-9088-1-ND,$0.45,MCU clock
+C4,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,MCU bypass
+C5,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,MCU bulk
+
+# High-precision Timer
+# STM32G071 has 32-bit timers with ns resolution
+
+# ==================== TEMPERATURE COMPENSATION ====================
+# Speed of sound varies with temperature
+
+U6,1,SHT40 Temp/Humidity,Sensirion,SHT40-AD1B-R3,1649-SHT40-AD1B-R3CT-ND,$2.65,I2C temp/humidity
+C6,1,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Bypass
+
+# ==================== COMPASS (HEADING REFERENCE) ====================
+# For calculating true wind from apparent wind
+
+U7,1,BMM150 Magnetometer,Bosch,BMM150,828-BMM150CT-ND,$2.45,3-axis mag
+U8,1,BMI088 IMU,Bosch,BMI088,828-BMI088CT-ND,$8.95,Accel + gyro for tilt comp
+C7,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,IMU bypass
+
+# ==================== POWER ====================
+
+# 12V Input (from masthead cable)
+F1,1,500mA PTC,Littelfuse,0805L050WR,F3883CT-ND,$0.35,Input protection
+D1,1,SS14 Schottky,ON Semi,SS14,SS14FSCT-ND,$0.25,Reverse polarity
+
+# 5V Rail
+U9,1,TPS62162 Buck,TI,TPS62162DSGR,296-38607-1-ND,$2.65,High efficiency
+L2,1,2.2uH Inductor,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C8,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+# 3.3V Rail
+U10,1,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,3.3V for MCU
+C9,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+# ==================== COMMUNICATION ====================
+
+# RS-485 for long cable run to Pi
+U11,1,MAX485 Transceiver,Analog Devices,MAX485ESA+,MAX485ESA+-ND,$2.25,Differential
+R6,2,120R 0402,Yageo,RC0402FR-07120RL,311-120LRCT-ND,$0.10,Line termination
+
+# ==================== CONNECTORS ====================
+
+J1,4,BNC for Transducers,Amphenol,31-71-RFX,ARF1065-ND,$4.50,Weatherproof conn
+J2,1,M12 4-pin Cable,Amphenol,T4142012041-000,APC1612-ND,$6.50,Masthead cable
+# M12 is weatherproof connector for masthead mounting
+
+# ==================== STATUS ====================
+
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power
+LED2,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,Valid reading
+R7,2,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current
+
+# ==================== ENCLOSURE HARDWARE ====================
+
+# UV-resistant masthead housing
+# Mounts on masthead bracket or existing windex mast fitting
+
+H1,4,M3 SS Screw,McMaster,92290A113,$0.15,Lid screws
+H2,4,M3 SS Insert,McMaster,94459A130,$0.25,Threaded inserts
+H3,1,Cable Gland PG7,Bopla,AG07,$1.50,Waterproof entry
+
+# Note: Housing 3D printed or machined from POM/Delrin

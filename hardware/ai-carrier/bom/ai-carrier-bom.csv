@@ -1,0 +1,47 @@
+Reference,Quantity,Value,Footprint,Description,DigiKey_PN,Manufacturer,MPN,Unit_Price,Notes
+"Hailo-8L M.2 Interface",,,,,,,,
+J1,1,"M.2 Key A+E Socket","Molex_2199230-4","M.2 2230 Socket","WM14375CT-ND","Molex","2199230-4",3.85,"Hailo-8L M.2 module socket"
+C1-C4,4,"100nF 10V","0402","M.2 bypass","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"Per-power-pin bypass"
+C5-C6,2,"10uF 10V","0603","M.2 bulk","1276-1935-1-ND","Samsung","CL10A106MQ8NNNC",0.08,"Bulk capacitance"
+"PCIe Interface to Pi 5",,,,,,,,
+J2,1,"FPC 22-pin 0.5mm","Molex_5051102291","Pi PCIe connector","WM21927CT-ND","Molex","5051102291",2.45,"Pi 5 PCIe FPC connector"
+FPC1,1,"FPC Cable 22-pin 50mm","0.5mm pitch","PCIe cable","WM25655-ND","Molex","15168-0209",3.50,"CARRY SPARE! Fragile"
+U1,1,"PI3EQX8904","QFN-16","PCIe Redriver","PI3EQX8904ZHEX-ND","Diodes Inc","PI3EQX8904ZHEX",2.85,"Signal conditioning for longer traces"
+C7-C8,2,"100pF","0402","AC coupling","490-5917-1-ND","Murata","GJM1555C1H101FB01D",0.05,"PCIe AC coupling"
+R1-R4,4,"50 ohm","0402 1%","Termination","RMCF0402FT49R9CT-ND","Stackpole","RMCF0402FT49R9",0.02,"Differential termination"
+"3.3V Power Rail",,,,,,,,
+U2,1,"TPS62135","QFN-16","3.3V 4A Buck","296-TPS62135RGXT-ND","Texas Instruments","TPS62135RGXT",2.95,"High-efficiency 3.3V for Hailo"
+L1,1,"1uH 5A","Coilcraft XAL5030","Buck inductor","XAL5030-102MEB-ND","Coilcraft","XAL5030-102MEB",1.25,"Low DCR inductor"
+C9,1,"22uF 10V","0805 X5R","Output cap","1276-6455-1-ND","Samsung","CL21A226MQQNNNE",0.15,"Output filtering"
+C10,1,"100uF 10V","EEE-1AA101P","Bulk output","P123938CT-ND","Panasonic","EEE-1AA101P",0.55,"Additional bulk"
+R5-R6,2,"Feedback","0402 1%","Set 3.3V","--","--","--",0.02,"See datasheet for values"
+"1.8V Power Rail (Hailo Core)",,,,,,,,
+U3,1,"TPS62088","WSON-8","1.8V 2A Buck","296-TPS62088DSGR-ND","Texas Instruments","TPS62088DSGR",1.85,"Core voltage for Hailo"
+L2,1,"0.47uH 3A","Coilcraft XFL4020","Buck inductor","XFL4020-471MEB-ND","Coilcraft","XFL4020-471MEB",0.95,"High-frequency inductor"
+C11,1,"22uF 6.3V","0603 X5R","Output cap","1276-6770-1-ND","Samsung","CL10A226MQ8NRNC",0.12,"Output filtering"
+"Thermal Management",,,,,,,,
+HS1,1,"Heatsink 20x20x10mm","Aluminum","Hailo cooling","294-1062-ND","Wakefield-Vette","627-30AB",2.15,"Passive Hailo cooling"
+TIM1,1,"Thermal pad 20x20mm","0.5mm thick","Thermal interface","345-1591-ND","3M","8810",1.50,"Hailo to heatsink"
+FAN1,1,"30x30x10mm 5V Fan","Sunon_MF30100V1","Active cooling (optional)","259-1549-ND","Sunon","MF30100V1-1000U-A99",4.85,"For high-load operation"
+J3,1,"JST-XH 2-pin","JST_XH_B2B","Fan connector","455-2247-ND","JST","B2B-XH-A",0.15,"Fan power"
+Q1,1,"2N7002","SOT-23","Fan control","2N7002K-T1-GE3CT-ND","Vishay","2N7002K-T1-GE3",0.18,"PWM fan control"
+R7,1,"10k","0402","Gate pulldown","RMCF0402FT10K0CT-ND","Stackpole","RMCF0402FT10K0",0.02,"Default fan off"
+"Camera Interfaces (4x CSI)",,,,,,,,
+J4-J7,4,"FPC 15-pin 1mm","MIPI CSI-2","Camera inputs","WM11439CT-ND","Molex","5051101592",1.85,"Pi Camera connector"
+U4-U5,2,"TC358743","BGA","HDMI to CSI","1727-TC358743XBG-ND","Toshiba","TC358743XBG",15.50,"HDMI input to CSI (optional)"
+"Status LEDs",,,,,,,,
+LED1,1,"LED 0603 Green","0603","Power OK","160-1446-1-ND","Lite-On","LTST-C191KGKT",0.18,"3.3V present"
+LED2,1,"LED 0603 Blue","0603","Inference Active","160-1647-1-ND","Lite-On","LTST-C191KBKT",0.22,"Hailo processing"
+LED3,1,"LED 0603 Red","0603","Thermal Warning","160-1447-1-ND","Lite-On","LTST-C191KRKT",0.18,"Over-temperature"
+R8-R10,3,"1k","0402","LED resistors","RMCF0402FT1K00CT-ND","Stackpole","RMCF0402FT1K00",0.02,"LED current limiting"
+"I2C Interface (Pi GPIO)",,,,,,,,
+U6,1,"TCA9548A","TSSOP-24","I2C Multiplexer","296-24579-1-ND","Texas Instruments","TCA9548APWR",2.15,"8-channel I2C mux for cameras"
+R11-R12,2,"4.7k","0402","I2C Pullups","RMCF0402FT4K70CT-ND","Stackpole","RMCF0402FT4K70",0.02,"I2C bus pullups"
+J8,1,"2x20 Header","Raspberry Pi GPIO","Pi Connection","S7123-ND","Sullins","PPTC202LFBN-RC",2.25,"GPIO header"
+"Mechanical",,,,,,,,
+H1-H4,4,"M2.5 Standoff 11mm","HEX F-F","Pi Mounting","732-12932-ND","Würth","9774110360R",0.35,"Pi mounting"
+H5-H6,2,"M2 Standoff 5mm","HEX F-F","M.2 Mounting","732-12928-ND","Würth","9774050360R",0.30,"M.2 module standoffs"
+SCR1-SCR2,2,"M2 x 3mm Screw","Pan Head","M.2 Screw","36-9191-3-ND","Keystone","9191-3",0.12,"M.2 mounting screws"
+PCB,1,"4-layer 85x56mm","Extended HAT","FR4 1.6mm ENIG","--","PCBWay/JLCPCB","Custom",7.50,"Controlled impedance for PCIe"
+"Hailo-8L Module (Not Included)",,,,,,,,
+--,1,"Hailo-8L","M.2 2230 A+E","AI Accelerator","--","Hailo","--",99.00,"Order direct from Hailo/Arrow - 13 TOPS"

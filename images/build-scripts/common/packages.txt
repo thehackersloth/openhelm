@@ -1,0 +1,83 @@
+# OpenHelm Common Packages
+# These packages are installed on all node types
+
+# System utilities
+apt-transport-https
+ca-certificates
+curl
+wget
+gnupg
+lsb-release
+software-properties-common
+git
+vim
+nano
+htop
+iotop
+tmux
+screen
+
+# Networking tools
+net-tools
+iproute2
+iptables
+iputils-ping
+dnsutils
+nmap
+tcpdump
+netcat-openbsd
+openssh-server
+avahi-daemon
+avahi-utils
+libnss-mdns
+
+# Hardware support
+i2c-tools
+python3-smbus
+pigpio
+python3-pigpio
+wiringpi
+libraspberrypi-bin
+
+# Docker and containers
+docker.io
+docker-compose
+
+# Python environment
+python3
+python3-pip
+python3-venv
+python3-dev
+python3-setuptools
+python3-wheel
+
+# System monitoring
+watchdog
+monit
+collectd
+
+# Logging
+rsyslog
+logrotate
+
+# Time sync
+chrony
+
+# Compression
+zip
+unzip
+p7zip-full
+xz-utils
+
+# Build essentials (for compiling any needed packages)
+build-essential
+cmake
+pkg-config
+
+# JSON/YAML processing
+jq
+python3-yaml
+
+# Security
+fail2ban
+ufw

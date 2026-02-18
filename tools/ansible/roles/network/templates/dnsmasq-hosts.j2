@@ -1,0 +1,15 @@
+# OpenHelm Cluster Hosts
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Cluster nodes
+{% for node_name, node_ip in network.nodes.items() %}
+address=/{{ node_name }}-node.{{ cluster_domain }}/{{ node_ip }}
+address=/{{ node_name }}.{{ cluster_domain }}/{{ node_ip }}
+{% endfor %}
+
+# Service aliases
+address=/signalk.{{ cluster_domain }}/{{ network.nodes.navigation }}
+address=/grafana.{{ cluster_domain }}/{{ network.nodes.storage }}
+address=/influxdb.{{ cluster_domain }}/{{ network.nodes.storage }}
+address=/mqtt.{{ cluster_domain }}/{{ network.nodes.network }}
+address=/ai.{{ cluster_domain }}/{{ network.nodes.ai }}

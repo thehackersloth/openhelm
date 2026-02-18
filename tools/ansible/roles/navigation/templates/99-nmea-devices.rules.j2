@@ -1,0 +1,15 @@
+# OpenHelm NMEA Device Rules
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# GPS Receivers - commonly use Prolific or FTDI chips
+SUBSYSTEM=="tty", ATTRS{idVendor}=="067b", ATTRS{idProduct}=="2303", SYMLINK+="gps", MODE="0666"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="nmea0", MODE="0666"
+
+# Actisense NGT-1 (NMEA 2000 gateway)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="d9aa", SYMLINK+="actisense", MODE="0666"
+
+# Generic USB serial for NMEA devices
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="nmea1", MODE="0666"
+
+# Allow openhelm user full access
+SUBSYSTEM=="tty", ATTRS{idVendor}=="*", GROUP="{{ openhelm_user.name }}", MODE="0666"

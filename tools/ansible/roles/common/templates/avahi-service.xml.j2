@@ -1,0 +1,47 @@
+<?xml version="1.0" standalone='no'?>
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<!-- OpenHelm {{ node_role | capitalize }} Node Service -->
+<!-- Managed by Ansible - DO NOT EDIT MANUALLY -->
+<service-group>
+  <name>OpenHelm {{ node_role | capitalize }} - {{ node_hostname }}</name>
+
+  <service>
+    <type>_openhelm._tcp</type>
+    <port>8080</port>
+    <txt-record>role={{ node_role }}</txt-record>
+    <txt-record>version={{ cluster_version }}</txt-record>
+    <txt-record>cluster={{ cluster_name }}</txt-record>
+  </service>
+
+{% if node_role == 'navigation' %}
+  <service>
+    <type>_signalk-http._tcp</type>
+    <port>{{ signalk_port | default(3000) }}</port>
+  </service>
+  <service>
+    <type>_http._tcp</type>
+    <port>{{ signalk_port | default(3000) }}</port>
+    <txt-record>path=/</txt-record>
+  </service>
+{% elif node_role == 'network' %}
+  <service>
+    <type>_mqtt._tcp</type>
+    <port>{{ mqtt.broker_port }}</port>
+  </service>
+{% elif node_role == 'storage' %}
+  <service>
+    <type>_smb._tcp</type>
+    <port>445</port>
+  </service>
+  <service>
+    <type>_grafana._tcp</type>
+    <port>{{ grafana_port | default(3001) }}</port>
+  </service>
+{% elif node_role == 'ai' %}
+  <service>
+    <type>_rtsp._tcp</type>
+    <port>8554</port>
+  </service>
+{% endif %}
+
+</service-group>

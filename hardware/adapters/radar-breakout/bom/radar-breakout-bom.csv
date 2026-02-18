@@ -1,0 +1,167 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Universal Radar Breakout Adapter v1.0
+# Adapts proprietary radar multi-pin connectors to OpenHelm Radar Interface HAT
+# Supports: Furuno, Garmin, Raymarine, Navico, JRC, Koden
+# Total BOM cost: ~$45 per adapter type
+
+# ==================== FURUNO RADAR CONNECTORS ====================
+# Furuno uses various connectors depending on model era
+
+# Furuno 10-pin (older 1623, 1715, 1833, 1835 series)
+J1,1,Furuno 10-pin Male,Furuno,000-144-426,N/A,$35.00,Radar scanner cable
+# Pin 1: +24V (scanner power)
+# Pin 2: GND
+# Pin 3: Video out (1Vpp composite)
+# Pin 4: Video GND
+# Pin 5: Trigger (heading pulse)
+# Pin 6: Trigger GND
+# Pin 7: Serial TX (control)
+# Pin 8: Serial RX (control)
+# Pin 9: Bearing pulse
+# Pin 10: Shield/chassis
+
+# Furuno 7-pin (1623, 1715 power only)
+J2,1,Furuno 7-pin Female,Furuno,000-159-695,N/A,$28.00,Power connector
+# Pin 1: +12/24V
+# Pin 2: GND
+# Pin 3-7: Reserved
+
+# Furuno 15-pin (DRS series, older non-Ethernet)
+J3,1,Furuno 15-pin Male,Furuno,000-164-608,N/A,$42.00,DRS2D/4D analog
+# Pin 1-2: +24V power
+# Pin 3-4: GND
+# Pin 5: Video
+# Pin 6: Video GND
+# Pin 7: Trigger
+# Pin 8: Heading
+# Pin 9-12: Serial control
+# Pin 13-15: Ethernet (newer models)
+
+# ==================== GARMIN RADAR CONNECTORS ====================
+
+# Garmin 12-pin (GMR 18/24, older)
+J4,1,Garmin 12-pin,Garmin,010-10781-00,N/A,$38.00,GMR radar cable
+# Pin 1: +12V
+# Pin 2: GND
+# Pin 3: Ethernet TX+
+# Pin 4: Ethernet TX-
+# Pin 5: Ethernet RX+
+# Pin 6: Ethernet RX-
+# Pin 7-8: Reserved
+# Pin 9-10: Serial (NMEA)
+# Pin 11-12: Power sense
+
+# Garmin 10-pin (xHD series)
+J5,1,Garmin 10-pin,Garmin,010-11076-00,N/A,$35.00,xHD radar
+# Pin 1-2: Power +12V
+# Pin 3-4: GND
+# Pin 5-8: Ethernet
+# Pin 9-10: Reserved
+
+# Garmin 6-pin power (Fantom)
+J6,1,Garmin 6-pin,Garmin,010-12098-00,N/A,$25.00,Fantom power
+# Fantom uses separate Ethernet
+
+# ==================== RAYMARINE CONNECTORS ====================
+
+# Raymarine 10-pin Raynet (RD218, RD418)
+J7,1,Raymarine Raynet,Raymarine,A80151,N/A,$45.00,Raynet radar
+# Pin 1-2: +12V
+# Pin 3-4: GND
+# Pin 5-8: Ethernet (100BASE-TX)
+# Pin 9-10: Reserved
+
+# Raymarine 8-pin (older analog - Pathfinder, RL70)
+J8,1,Raymarine 8-pin,Raymarine,R70076,N/A,$38.00,Analog radar
+# Pin 1: +12V
+# Pin 2: GND
+# Pin 3: Video
+# Pin 4: Video GND
+# Pin 5: Trigger
+# Pin 6: Heading
+# Pin 7-8: Serial
+
+# ==================== NAVICO (SIMRAD/LOWRANCE/B&G) ====================
+
+# Simrad NSO/NSS 5-pin Ethernet
+J9,1,Simrad 5-pin Yellow,Navico,000-14552-001,N/A,$28.00,Ethernet
+# Standard Ethernet in weatherproof housing
+
+# Navico 7-pin (BR24, 3G, 4G)
+J10,1,Navico 7-pin,Navico,000-15047-001,N/A,$32.00,Broadband radar
+# Pin 1-2: +12V
+# Pin 3-4: GND
+# Pin 5: Ethernet
+# Pin 6-7: Reserved
+
+# Navico 9-pin (Halo series)
+J11,1,Navico 9-pin,Navico,000-14549-001,N/A,$35.00,Halo radar
+# Pin 1-2: +24V
+# Pin 3-4: GND
+# Pin 5-8: Ethernet
+# Pin 9: Shield
+
+# ==================== JRC CONNECTORS ====================
+
+# JRC 10-pin (JMA-1030 series)
+J12,1,JRC 10-pin,JRC,NQA-2626,N/A,$40.00,JMA radar
+# Pin 1: +24V
+# Pin 2: GND
+# Pin 3: Video
+# Pin 4: Video GND
+# Pin 5: Trigger
+# Pin 6: Heading
+# Pin 7-10: Control
+
+# ==================== KODEN CONNECTORS ====================
+
+# Koden 12-pin (MD-series)
+J13,1,Koden 12-pin,Koden,CBL-012,N/A,$38.00,MD radar
+# Pin 1-2: +24V
+# Pin 3-4: GND
+# Pin 5: Video
+# Pin 6: Video GND
+# Pin 7: Trigger
+# Pin 8: Heading
+# Pin 9-12: Serial
+
+# ==================== COMMON BREAKOUT COMPONENTS ====================
+
+# Output connectors (to OpenHelm HAT)
+J20,1,BNC Female (Video),Amphenol,31-71-RFX,ARF1065-ND,$4.50,Video to HAT
+J21,1,BNC Female (Trigger),Amphenol,31-71-RFX,ARF1065-ND,$4.50,Trigger to HAT
+J22,1,RJ45 (Ethernet),Amphenol,RJHSE-5380,RJHSE-5380-ND,$2.45,Ethernet to HAT
+
+# Power distribution
+J23,1,Terminal Block 4-pos,Phoenix,1757242,277-1667-ND,$2.85,Power connections
+F1,1,5A Blade Fuse,Littelfuse,0287005.PXCN,F991-ND,$0.45,Scanner power fuse
+F2,1,Fuse Holder,Littelfuse,01000056Z,F2283-ND,$1.25,Blade fuse holder
+
+# Voltage regulation (for 12V->24V if needed)
+U1,1,TPS55340 Boost,TI,TPS55340PWPR,296-29628-1-ND,$3.85,12V to 24V boost
+L1,1,10uH Inductor,Bourns,SRN8040-100M,SRN8040-100MCT-ND,$0.65,Boost inductor
+C1,2,22uF 35V,Samsung,CL31A226KAHNNNE,1276-1170-1-ND,$0.25,Boost caps
+R1,2,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Feedback
+
+# Signal conditioning
+U2,1,MAX4090 Video Buffer,Analog Devices,MAX4090EUK+T,MAX4090EUK+TCT-ND,$2.85,Video buffer
+R2,1,75R 0402,Yageo,RC0402FR-0775RL,311-75.0LRCT-ND,$0.10,Video termination
+
+U3,1,SN74LVC1G17 Schmitt,TI,SN74LVC1G17DBVR,296-11602-1-ND,$0.45,Trigger cleanup
+R3,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Pull-up
+
+# Ethernet magnetics (for direct connection)
+T1,1,HX1188NL,Pulse,HX1188NL,553-1025-1-ND,$3.25,10/100 Ethernet
+
+# ==================== PCB AND ENCLOSURE ====================
+
+PCB1,1,Breakout PCB,OSHPark,N/A,N/A,$8.00,2-layer 50x80mm
+H1,4,M3 Standoff,Wurth,970110244,732-12834-ND,$0.35,Mounting
+ENC1,1,IP65 Enclosure,Hammond,1554C2GY,HM962-ND,$12.50,Weatherproof box
+
+# ==================== CABLE ASSEMBLIES ====================
+# Build cables as needed for your specific radar
+
+WIRE1,2m,18AWG Marine Wire,Ancor,182003,N/A,$2.00,Power wiring
+WIRE2,2m,RG-174 Coax,Belden,8216,N/A,$1.50,Video cable
+WIRE3,1m,Shielded 4-cond,Alpha,5274C,N/A,$3.00,Signal wiring

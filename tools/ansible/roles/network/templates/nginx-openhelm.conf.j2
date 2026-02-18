@@ -1,0 +1,74 @@
+# OpenHelm Reverse Proxy Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+server {
+    listen 80 default_server;
+    server_name openhelm.local _;
+
+    # Cluster dashboard
+    location / {
+        root /var/www/openhelm;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # Signal K proxy
+    location /signalk/ {
+        proxy_pass http://signalk/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 86400;
+    }
+
+    # Signal K WebSocket
+    location /signalk/v1/stream {
+        proxy_pass http://signalk/signalk/v1/stream;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400;
+    }
+
+    # Grafana proxy
+    location /grafana/ {
+        proxy_pass http://grafana/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # AI API proxy
+    location /ai/ {
+        proxy_pass http://ai-api/;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # MQTT WebSocket proxy (for web clients)
+    location /mqtt {
+        proxy_pass http://127.0.0.1:{{ mqtt.websocket_port }};
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $connection_upgrade;
+        proxy_set_header Host $host;
+        proxy_read_timeout 86400;
+    }
+
+    # Health check endpoint
+    location /health {
+        access_log off;
+        return 200 "OK\n";
+        add_header Content-Type text/plain;
+    }
+}

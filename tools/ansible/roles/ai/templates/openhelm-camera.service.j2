@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenHelm Camera Streaming Service
+After=network.target
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+WorkingDirectory=/opt/openhelm/camera
+ExecStart=/usr/bin/python3 /opt/openhelm/camera/camera-stream.py --port 8080
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Hardware access
+SupplementaryGroups=video
+
+[Install]
+WantedBy=multi-user.target

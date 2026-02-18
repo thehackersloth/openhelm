@@ -1,0 +1,59 @@
+# OpenHelm Navigation Node Packages
+
+# OpenCPN and navigation
+opencpn
+opencpn-plugin-chartdownloader
+opencpn-plugin-oesenc
+opencpn-plugin-statusbar
+opencpn-plugin-watchdog
+opencpn-plugin-weather-routing
+opencpn-plugin-dashboard
+
+# Signal K dependencies
+nodejs
+npm
+
+# PyPilot dependencies
+python3-numpy
+python3-scipy
+python3-serial
+python3-opengl
+python3-pil
+python3-flask
+python3-gevent
+
+# NMEA and marine protocols
+gpsd
+gpsd-clients
+libgps-dev
+python3-gps
+
+# Serial communication
+minicom
+picocom
+setserial
+
+# CAN bus support
+can-utils
+libsocketcan2
+
+# Audio (for alarms)
+alsa-utils
+pulseaudio
+
+# Display support (for connected displays)
+xserver-xorg
+xserver-xorg-video-fbdev
+xinit
+x11-xserver-utils
+unclutter
+lightdm
+openbox
+
+# Additional Python packages for navigation
+python3-geopy
+python3-pyproj
+
+# WebSocket and API support
+python3-websocket
+python3-aiohttp

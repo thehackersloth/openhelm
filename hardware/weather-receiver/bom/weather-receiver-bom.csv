@@ -1,0 +1,96 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Weather Receiver HAT v1.0
+# Multi-mode weather data receiver
+# Supports: NOAA Weather Radio, Navtex, HF WeatherFax, GOES satellite
+# Total BOM cost: ~$95
+
+# ==================== SDR RECEIVER ====================
+# RTL-SDR handles NOAA WX and Navtex
+# Separate upconverter for HF
+
+# USB Hub for multiple SDRs
+U1,1,USB2514B 4-port Hub,Microchip,USB2514B-I/ML,USB2514B-I/ML-ND,$3.85,USB hub for SDR dongles
+Y1,1,24MHz Crystal,Abracon,ABM8-24.000MHZ-B2-T,535-9092-1-ND,$0.45,USB hub clock
+C1,2,22pF 0402,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+
+# RTL-SDR dongle (external, not on PCB)
+# Use RTL-SDR Blog V3 or similar
+# Covers: 24 MHz - 1.7 GHz
+
+# ==================== HF UPCONVERTER ====================
+# For HF WeatherFax (2-22 MHz)
+
+U2,1,SA612A Mixer,NXP,SA612AD,568-1018-1-ND,$2.45,Double-balanced mixer
+Y2,1,100MHz TCXO,Abracon,ASTX-H11-100.000MHZ-T,535-13461-1-ND,$3.85,LO for upconversion
+L1,1,HF Band Filter,Mini-Circuits,SLP-30+,N/A,$8.50,30MHz LPF for HF input
+C2,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Mixer bypass
+
+# HF Preamp
+U3,1,BGA420 LNA,Infineon,BGA420,BGA420-ND,$0.95,Low noise preamp for HF
+
+# ==================== NAVTEX DECODER ====================
+# 518 kHz and 490 kHz reception
+# Uses SDR + software decoding
+
+# Navtex Antenna Tuner (518 kHz)
+L2,1,680uH Inductor,Bourns,RLB0914-681KL,RLB0914-681KLCT-ND,$0.85,Antenna loading coil
+C3,1,470pF NP0,Murata,GRM1555C1H471JA01,490-3241-1-ND,$0.12,Antenna tuning
+C4,1,100pF Trimmer,Murata,TZB4Z100AB10R00,490-2837-ND,$1.25,Fine tuning
+
+# 518 kHz Bandpass Filter
+L3,2,470uH Inductor,Bourns,RLB0914-471KL,RLB0914-471KLCT-ND,$0.75,BPF inductors
+C5,4,220pF NP0,Murata,GRM1555C1H221JA01,490-3236-1-ND,$0.12,BPF caps
+
+# ==================== GOES SATELLITE (OPTIONAL) ====================
+# 1.7 GHz GOES-16/17 HRIT reception
+# Requires external dish and LNB
+
+J1,1,SMA Connector,Amphenol,132289,ACX1420-ND,$2.85,GOES LNB input
+U4,1,SPF5189Z LNA,Qorvo,SPF5189Z,1465-SPF5189ZCT-ND,$3.95,1-4 GHz LNA for GOES
+C6,2,100pF 0402,Yageo,CC0402JRNPO9BN101,311-1024-1-ND,$0.10,RF bypass
+
+# ==================== AUDIO PROCESSING ====================
+# For analog WeatherFax decoding
+
+U5,1,PCM1808 ADC,TI,PCM1808PWR,296-25468-1-ND,$3.85,24-bit audio ADC
+Y3,1,12.288MHz MEMS,SiTime,SIT1533AI-H4-DCC-12.288E,1473-1072-1-ND,$1.25,Audio clock
+C7,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ADC bypass
+
+# ==================== MCU ====================
+
+U6,1,ESP32-S3-WROOM-1,Espressif,ESP32-S3-WROOM-1-N8,1965-ESP32-S3-WROOM-1-N8CT-ND,$3.50,WiFi + BT + USB
+C8,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ESP32 bypass
+C9,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,ESP32 bulk
+
+# ==================== POWER ====================
+
+U7,1,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,5V for USB/SDR
+L4,1,2.2uH Inductor,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C10,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+U8,1,AMS1117-3.3 LDO,AMS,AMS1117-3.3,AMS1117-3.3CT-ND,$0.45,3.3V for ESP32
+C11,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+D1,1,SS34 Schottky,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+F1,1,2A PTC Fuse,Littelfuse,1206L200THYR,F6633CT-ND,$0.65,Overcurrent
+
+# ==================== CONNECTORS ====================
+
+J2,1,USB-A Receptacle,Amphenol,UE27AC54100,UE27AC54100CT-ND,$0.95,RTL-SDR port 1
+J3,1,USB-A Receptacle,Amphenol,UE27AC54100,UE27AC54100CT-ND,$0.95,RTL-SDR port 2
+J4,1,SMA Edge Mount,Amphenol,132289,ACX1420-ND,$2.85,HF antenna
+J5,1,SMA Edge Mount,Amphenol,132289,ACX1420-ND,$2.85,VHF/UHF antenna
+J6,1,BNC Panel,Amphenol,31-71-RFX,ARF1065-ND,$4.50,Navtex antenna
+J7,1,40-pin GPIO,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT header
+
+# ==================== STATUS ====================
+
+LED1,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,NOAA RX
+LED2,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Navtex RX
+LED3,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,WeatherFax RX
+LED4,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,Alert
+R1,4,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current
+
+# ==================== MISC ====================
+
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting

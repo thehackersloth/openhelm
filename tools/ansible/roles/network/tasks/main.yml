@@ -1,0 +1,315 @@
+---
+# OpenHelm Network Role - Tasks
+# Configures network node with WiFi AP, DHCP/DNS, MQTT, and reverse proxy
+
+# =============================================================================
+# Set node services for validation
+# =============================================================================
+
+- name: Set network node services
+  ansible.builtin.set_fact:
+    node_services:
+      - hostapd
+      - dnsmasq
+      - mosquitto
+      - nginx
+
+# =============================================================================
+# Network Firewall Rules
+# =============================================================================
+
+- name: Allow network ports through firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall.network_ports }}"
+  tags:
+    - firewall
+
+# =============================================================================
+# IP Forwarding
+# =============================================================================
+
+- name: Enable IP forwarding
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: '1'
+    sysctl_file: /etc/sysctl.d/99-openhelm-network.conf
+    reload: true
+  tags:
+    - routing
+
+# =============================================================================
+# Hostapd (WiFi Access Point)
+# =============================================================================
+
+- name: Install hostapd
+  ansible.builtin.apt:
+    name: hostapd
+    state: present
+  tags:
+    - hostapd
+
+- name: Stop hostapd to configure
+  ansible.builtin.systemd:
+    name: hostapd
+    state: stopped
+  ignore_errors: true
+  tags:
+    - hostapd
+
+- name: Configure hostapd
+  ansible.builtin.template:
+    src: hostapd.conf.j2
+    dest: /etc/hostapd/hostapd.conf
+    owner: root
+    group: root
+    mode: '0600'
+  notify: Restart hostapd
+  tags:
+    - hostapd
+
+- name: Set hostapd config file location
+  ansible.builtin.lineinfile:
+    path: /etc/default/hostapd
+    regexp: '^#?DAEMON_CONF='
+    line: 'DAEMON_CONF="/etc/hostapd/hostapd.conf"'
+    state: present
+  tags:
+    - hostapd
+
+- name: Unmask hostapd service
+  ansible.builtin.systemd:
+    name: hostapd
+    masked: false
+  tags:
+    - hostapd
+
+- name: Enable and start hostapd
+  ansible.builtin.systemd:
+    name: hostapd
+    enabled: true
+    state: started
+  tags:
+    - hostapd
+
+# =============================================================================
+# Dnsmasq (DHCP and DNS)
+# =============================================================================
+
+- name: Install dnsmasq
+  ansible.builtin.apt:
+    name: dnsmasq
+    state: present
+  tags:
+    - dnsmasq
+
+- name: Stop systemd-resolved (conflicts with dnsmasq)
+  ansible.builtin.systemd:
+    name: systemd-resolved
+    state: stopped
+    enabled: false
+  ignore_errors: true
+  tags:
+    - dnsmasq
+
+- name: Configure dnsmasq
+  ansible.builtin.template:
+    src: dnsmasq.conf.j2
+    dest: /etc/dnsmasq.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart dnsmasq
+  tags:
+    - dnsmasq
+
+- name: Create dnsmasq hosts file for cluster
+  ansible.builtin.template:
+    src: dnsmasq-hosts.j2
+    dest: /etc/dnsmasq.d/openhelm-hosts
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart dnsmasq
+  tags:
+    - dnsmasq
+
+- name: Enable and start dnsmasq
+  ansible.builtin.systemd:
+    name: dnsmasq
+    enabled: true
+    state: started
+  tags:
+    - dnsmasq
+
+# =============================================================================
+# WiFi Interface Configuration
+# =============================================================================
+
+- name: Configure WiFi interface for AP mode
+  ansible.builtin.template:
+    src: wlan-dhcpcd.conf.j2
+    dest: /etc/dhcpcd.conf.d/wlan.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart dhcpcd
+  tags:
+    - wifi
+
+- name: Set static IP on WiFi interface
+  ansible.builtin.blockinfile:
+    path: /etc/dhcpcd.conf
+    block: |
+      # WiFi AP interface configuration
+      interface {{ wifi_interface | default('wlan0') }}
+      static ip_address={{ ansible_host }}/24
+      nohook wpa_supplicant
+    marker: "# {mark} ANSIBLE MANAGED - WIFI AP"
+    create: true
+  notify: Restart dhcpcd
+  tags:
+    - wifi
+
+# =============================================================================
+# Mosquitto MQTT Broker
+# =============================================================================
+
+- name: Install Mosquitto
+  ansible.builtin.apt:
+    name:
+      - mosquitto
+      - mosquitto-clients
+    state: present
+  tags:
+    - mosquitto
+
+- name: Configure Mosquitto
+  ansible.builtin.template:
+    src: mosquitto.conf.j2
+    dest: /etc/mosquitto/conf.d/openhelm.conf
+    owner: mosquitto
+    group: mosquitto
+    mode: '0644'
+  notify: Restart mosquitto
+  tags:
+    - mosquitto
+
+- name: Configure Mosquitto ACL
+  ansible.builtin.template:
+    src: mosquitto-acl.j2
+    dest: /etc/mosquitto/acl
+    owner: mosquitto
+    group: mosquitto
+    mode: '0644'
+  notify: Restart mosquitto
+  tags:
+    - mosquitto
+
+- name: Create Mosquitto password file
+  ansible.builtin.command: mosquitto_passwd -c -b /etc/mosquitto/passwd openhelm {{ mqtt_password | default('openhelm') }}
+  args:
+    creates: /etc/mosquitto/passwd
+  notify: Restart mosquitto
+  tags:
+    - mosquitto
+
+- name: Enable and start Mosquitto
+  ansible.builtin.systemd:
+    name: mosquitto
+    enabled: true
+    state: started
+  tags:
+    - mosquitto
+
+# =============================================================================
+# Nginx Reverse Proxy
+# =============================================================================
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  tags:
+    - nginx
+
+- name: Remove default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Reload nginx
+  tags:
+    - nginx
+
+- name: Configure Nginx main config
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: /etc/nginx/nginx.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload nginx
+  tags:
+    - nginx
+
+- name: Configure OpenHelm reverse proxy
+  ansible.builtin.template:
+    src: nginx-openhelm.conf.j2
+    dest: /etc/nginx/sites-available/openhelm
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload nginx
+  tags:
+    - nginx
+
+- name: Enable OpenHelm Nginx site
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/openhelm
+    dest: /etc/nginx/sites-enabled/openhelm
+    state: link
+  notify: Reload nginx
+  tags:
+    - nginx
+
+- name: Create Nginx cache directory
+  ansible.builtin.file:
+    path: /var/cache/nginx
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+  tags:
+    - nginx
+
+- name: Enable and start Nginx
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started
+  tags:
+    - nginx
+
+# =============================================================================
+# NAT/Masquerading for Internet Sharing (Optional)
+# =============================================================================
+
+- name: Configure iptables for NAT
+  ansible.builtin.iptables:
+    table: nat
+    chain: POSTROUTING
+    out_interface: eth0
+    jump: MASQUERADE
+  when: enable_internet_sharing | default(false)
+  tags:
+    - nat
+
+- name: Save iptables rules
+  ansible.builtin.command: iptables-save > /etc/iptables.rules
+  when: enable_internet_sharing | default(false)
+  changed_when: true
+  tags:
+    - nat

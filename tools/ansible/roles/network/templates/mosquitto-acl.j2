@@ -1,0 +1,25 @@
+# OpenHelm Mosquitto ACL Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Default user permissions
+user openhelm
+topic readwrite #
+
+# Navigation topics
+topic read {{ mqtt.topics.navigation }}
+topic write {{ mqtt.topics.navigation }}
+
+# Sensor topics
+topic read {{ mqtt.topics.sensors }}
+topic write {{ mqtt.topics.sensors }}
+
+# Control topics
+topic read {{ mqtt.topics.control }}
+topic write {{ mqtt.topics.control }}
+
+# Status topics
+topic read {{ mqtt.topics.status }}
+topic write {{ mqtt.topics.status }}
+
+# Allow all users to read system topics
+pattern read $SYS/#

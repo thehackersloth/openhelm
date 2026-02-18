@@ -1,0 +1,38 @@
+{
+	"name": "OpenHelm Dashboard",
+	"short_name": "OpenHelm",
+	"description": "Marine Navigation Dashboard for OpenHelm System",
+	"start_url": "/",
+	"display": "standalone",
+	"background_color": "#0d1117",
+	"theme_color": "#1a1a2e",
+	"orientation": "any",
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any maskable"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any maskable"
+		}
+	],
+	"categories": ["navigation", "utilities"],
+	"screenshots": [],
+	"shortcuts": [
+		{
+			"name": "Chart",
+			"url": "/chart",
+			"description": "View navigation chart"
+		},
+		{
+			"name": "Autopilot",
+			"url": "/autopilot",
+			"description": "Control autopilot"
+		}
+	]
+}

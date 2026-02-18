@@ -1,0 +1,17 @@
+---
+# OpenHelm Storage Role - Handlers
+
+- name: Restart samba
+  ansible.builtin.systemd:
+    name: smbd
+    state: restarted
+
+- name: Restart influxdb
+  ansible.builtin.systemd:
+    name: influxdb
+    state: restarted
+
+- name: Restart grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    state: restarted

@@ -1,0 +1,336 @@
+---
+# OpenHelm Navigation Role - Tasks
+# Configures navigation node with OpenCPN, Signal K, and PyPilot
+
+# =============================================================================
+# Set node services for validation
+# =============================================================================
+
+- name: Set navigation node services
+  ansible.builtin.set_fact:
+    node_services:
+      - signalk
+      - pypilot
+
+# =============================================================================
+# Navigation Firewall Rules
+# =============================================================================
+
+- name: Allow navigation ports through firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall.navigation_ports }}"
+  tags:
+    - firewall
+
+# =============================================================================
+# OpenCPN Installation
+# =============================================================================
+
+- name: Add OpenCPN repository key
+  ansible.builtin.apt_key:
+    url: https://ppa.opencpn.org/opencpn.gpg.key
+    state: present
+  tags:
+    - opencpn
+
+- name: Add OpenCPN repository
+  ansible.builtin.apt_repository:
+    repo: "deb https://ppa.opencpn.org/ubuntu/ {{ ansible_distribution_release }} main"
+    state: present
+    filename: opencpn
+  tags:
+    - opencpn
+
+- name: Install OpenCPN and dependencies
+  ansible.builtin.apt:
+    name:
+      - opencpn
+      - opencpn-plugin-chartdownloader
+      - opencpn-plugin-wmm
+      - libgps-dev
+      - gpsd
+      - gpsd-clients
+    state: present
+    update_cache: true
+  tags:
+    - opencpn
+
+- name: Create OpenCPN config directory
+  ansible.builtin.file:
+    path: "/home/{{ openhelm_user.name }}/.opencpn"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - opencpn
+
+- name: Create OpenCPN charts directory
+  ansible.builtin.file:
+    path: "/home/{{ openhelm_user.name }}/Charts"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - opencpn
+
+# =============================================================================
+# Signal K Installation
+# =============================================================================
+
+- name: Install Node.js prerequisites
+  ansible.builtin.apt:
+    name:
+      - curl
+      - software-properties-common
+    state: present
+  tags:
+    - signalk
+
+- name: Add NodeSource repository
+  ansible.builtin.shell: |
+    curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
+  args:
+    creates: /etc/apt/sources.list.d/nodesource.list
+  tags:
+    - signalk
+
+- name: Install Node.js
+  ansible.builtin.apt:
+    name: nodejs
+    state: present
+    update_cache: true
+  tags:
+    - signalk
+
+- name: Install Signal K server globally
+  community.general.npm:
+    name: signalk-server
+    global: true
+    state: present
+  tags:
+    - signalk
+
+- name: Create Signal K user data directory
+  ansible.builtin.file:
+    path: /var/lib/signalk
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - signalk
+
+- name: Configure Signal K settings
+  ansible.builtin.template:
+    src: signalk-settings.json.j2
+    dest: /var/lib/signalk/settings.json
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0644'
+  notify: Restart signalk
+  tags:
+    - signalk
+
+- name: Create Signal K systemd service
+  ansible.builtin.template:
+    src: signalk.service.j2
+    dest: /etc/systemd/system/signalk.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart signalk
+  tags:
+    - signalk
+
+- name: Enable and start Signal K service
+  ansible.builtin.systemd:
+    name: signalk
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - signalk
+
+# =============================================================================
+# Signal K Plugins
+# =============================================================================
+
+- name: Install Signal K plugins
+  community.general.npm:
+    name: "{{ item }}"
+    path: /var/lib/signalk
+    state: present
+  loop: "{{ signalk.plugins }}"
+  notify: Restart signalk
+  tags:
+    - signalk
+    - signalk-plugins
+
+# =============================================================================
+# PyPilot Installation
+# =============================================================================
+
+- name: Install PyPilot dependencies
+  ansible.builtin.apt:
+    name:
+      - python3-dev
+      - python3-pip
+      - python3-numpy
+      - python3-scipy
+      - python3-serial
+      - python3-flask
+      - python3-pil
+      - python3-opengl
+      - libopenjp2-7
+      - libtiff5
+    state: present
+  tags:
+    - pypilot
+
+- name: Clone PyPilot repository
+  ansible.builtin.git:
+    repo: https://github.com/pypilot/pypilot.git
+    dest: /opt/pypilot
+    version: master
+    update: true
+    force: false
+  tags:
+    - pypilot
+
+- name: Install PyPilot Python package
+  ansible.builtin.pip:
+    name: /opt/pypilot
+    state: present
+    executable: pip3
+  tags:
+    - pypilot
+
+- name: Create PyPilot config directory
+  ansible.builtin.file:
+    path: "/home/{{ openhelm_user.name }}/.pypilot"
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - pypilot
+
+- name: Configure PyPilot
+  ansible.builtin.template:
+    src: pypilot.conf.j2
+    dest: "/home/{{ openhelm_user.name }}/.pypilot/pypilot.conf"
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0644'
+  notify: Restart pypilot
+  tags:
+    - pypilot
+
+- name: Create PyPilot systemd service
+  ansible.builtin.template:
+    src: pypilot.service.j2
+    dest: /etc/systemd/system/pypilot.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart pypilot
+  tags:
+    - pypilot
+
+- name: Enable and start PyPilot service
+  ansible.builtin.systemd:
+    name: pypilot
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - pypilot
+
+# =============================================================================
+# NMEA Connections
+# =============================================================================
+
+- name: Configure serial port permissions
+  ansible.builtin.user:
+    name: "{{ openhelm_user.name }}"
+    groups:
+      - dialout
+      - tty
+    append: true
+  tags:
+    - nmea
+
+- name: Create udev rules for NMEA devices
+  ansible.builtin.template:
+    src: 99-nmea-devices.rules.j2
+    dest: /etc/udev/rules.d/99-nmea-devices.rules
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload udev
+  tags:
+    - nmea
+
+- name: Configure GPSD
+  ansible.builtin.template:
+    src: gpsd.j2
+    dest: /etc/default/gpsd
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Restart gpsd
+  tags:
+    - nmea
+    - gps
+
+- name: Enable GPSD service
+  ansible.builtin.systemd:
+    name: gpsd
+    enabled: true
+    state: started
+  tags:
+    - nmea
+    - gps
+
+# =============================================================================
+# NMEA TCP Server (kplex alternative using socat)
+# =============================================================================
+
+- name: Install socat for NMEA multiplexing
+  ansible.builtin.apt:
+    name: socat
+    state: present
+  tags:
+    - nmea
+
+- name: Create NMEA TCP server service
+  ansible.builtin.template:
+    src: nmea-tcp-server.service.j2
+    dest: /etc/systemd/system/nmea-tcp-server.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart nmea-tcp
+  tags:
+    - nmea
+
+- name: Enable NMEA TCP server
+  ansible.builtin.systemd:
+    name: nmea-tcp-server
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - nmea

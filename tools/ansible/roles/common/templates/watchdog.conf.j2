@@ -1,0 +1,38 @@
+# OpenHelm Hardware Watchdog Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Watchdog device
+watchdog-device = {{ watchdog.device }}
+
+# Watchdog timeout in seconds
+watchdog-timeout = {{ watchdog.timeout }}
+
+# Maximum allowed load averages
+max-load-1 = {{ watchdog.max_load_1 }}
+max-load-5 = {{ watchdog.max_load_5 }}
+max-load-15 = {{ watchdog.max_load_15 }}
+
+# Minimum free memory (pages)
+min-memory = 1
+
+# Interval between checks
+interval = 10
+
+# Log directory
+log-dir = /var/log/watchdog
+
+# Realtime scheduling
+realtime = yes
+priority = 1
+
+# Test for network connectivity
+#ping = {{ network.gateway }}
+
+# Test critical services are responding
+{% if node_role == 'navigation' %}
+# Check Signal K is responding
+#test-binary = /opt/openhelm/scripts/check-signalk.sh
+{% elif node_role == 'network' %}
+# Check dnsmasq is responding
+#test-binary = /opt/openhelm/scripts/check-network.sh
+{% endif %}

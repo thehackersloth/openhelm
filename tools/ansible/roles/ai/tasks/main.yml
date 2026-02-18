@@ -1,0 +1,330 @@
+---
+# OpenHelm AI Role - Tasks
+# Configures AI node with Hailo runtime, camera streaming, and voice control
+
+# =============================================================================
+# Set node services for validation
+# =============================================================================
+
+- name: Set AI node services
+  ansible.builtin.set_fact:
+    node_services:
+      - openhelm-ai
+      - openhelm-camera
+      - openhelm-voice
+
+# =============================================================================
+# AI Firewall Rules
+# =============================================================================
+
+- name: Allow AI ports through firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ item.port }}"
+    proto: "{{ item.proto }}"
+    comment: "{{ item.comment }}"
+  loop: "{{ firewall.ai_ports }}"
+  tags:
+    - firewall
+
+# =============================================================================
+# Hailo Runtime Installation
+# =============================================================================
+
+- name: Install Hailo dependencies
+  ansible.builtin.apt:
+    name:
+      - build-essential
+      - cmake
+      - python3-dev
+      - python3-pip
+      - python3-numpy
+      - libopencv-dev
+      - python3-opencv
+    state: present
+  tags:
+    - hailo
+
+- name: Check if Hailo driver is installed
+  ansible.builtin.stat:
+    path: /usr/lib/libhailort.so
+  register: hailo_driver
+  tags:
+    - hailo
+
+- name: Download Hailo runtime package
+  ansible.builtin.get_url:
+    url: "https://hailo.ai/downloads/hailo-8-runtime-aarch64.deb"
+    dest: /tmp/hailort.deb
+    mode: '0644'
+  when: not hailo_driver.stat.exists
+  register: hailo_download
+  failed_when: false
+  tags:
+    - hailo
+
+- name: Install Hailo runtime from package
+  ansible.builtin.apt:
+    deb: /tmp/hailort.deb
+    state: present
+  when: hailo_download is changed
+  notify: Restart hailo
+  tags:
+    - hailo
+
+- name: Install Hailo Python bindings
+  ansible.builtin.pip:
+    name:
+      - hailo-platform
+    executable: pip3
+  when: hailo_driver.stat.exists or hailo_download is changed
+  failed_when: false
+  tags:
+    - hailo
+
+- name: Create udev rules for Hailo device
+  ansible.builtin.template:
+    src: 99-hailo.rules.j2
+    dest: /etc/udev/rules.d/99-hailo.rules
+    owner: root
+    group: root
+    mode: '0644'
+  notify: Reload udev
+  tags:
+    - hailo
+
+- name: Add openhelm user to hailo group
+  ansible.builtin.user:
+    name: "{{ openhelm_user.name }}"
+    groups: video
+    append: true
+  tags:
+    - hailo
+
+# =============================================================================
+# Camera Streaming Configuration
+# =============================================================================
+
+- name: Install camera streaming dependencies
+  ansible.builtin.apt:
+    name:
+      - libcamera-apps
+      - v4l-utils
+      - ffmpeg
+      - gstreamer1.0-tools
+      - gstreamer1.0-plugins-base
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-rtsp
+      - python3-picamera2
+    state: present
+  tags:
+    - camera
+
+- name: Create camera streaming directory
+  ansible.builtin.file:
+    path: /opt/openhelm/camera
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - camera
+
+- name: Install camera streaming script
+  ansible.builtin.template:
+    src: camera-stream.py.j2
+    dest: /opt/openhelm/camera/camera-stream.py
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - camera
+
+- name: Create camera streaming service
+  ansible.builtin.template:
+    src: openhelm-camera.service.j2
+    dest: /etc/systemd/system/openhelm-camera.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart camera
+  tags:
+    - camera
+
+- name: Enable camera streaming service
+  ansible.builtin.systemd:
+    name: openhelm-camera
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - camera
+
+# =============================================================================
+# Voice Control Installation
+# =============================================================================
+
+- name: Install voice control dependencies
+  ansible.builtin.apt:
+    name:
+      - portaudio19-dev
+      - python3-pyaudio
+      - libatlas-base-dev
+      - alsa-utils
+      - pulseaudio
+    state: present
+  tags:
+    - voice
+
+- name: Install Vosk speech recognition
+  ansible.builtin.pip:
+    name:
+      - vosk
+      - sounddevice
+      - websockets
+    executable: pip3
+  tags:
+    - voice
+
+- name: Create voice control directory
+  ansible.builtin.file:
+    path: /opt/openhelm/voice
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - voice
+
+- name: Create Vosk model directory
+  ansible.builtin.file:
+    path: /opt/openhelm/voice/models
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - voice
+
+- name: Download Vosk small model
+  ansible.builtin.unarchive:
+    src: https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+    dest: /opt/openhelm/voice/models
+    remote_src: true
+    creates: /opt/openhelm/voice/models/vosk-model-small-en-us-0.15
+  tags:
+    - voice
+
+- name: Install Porcupine wake word engine
+  ansible.builtin.pip:
+    name:
+      - pvporcupine
+    executable: pip3
+  tags:
+    - voice
+
+- name: Install voice control script
+  ansible.builtin.template:
+    src: voice-control.py.j2
+    dest: /opt/openhelm/voice/voice-control.py
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - voice
+
+- name: Create voice control service
+  ansible.builtin.template:
+    src: openhelm-voice.service.j2
+    dest: /etc/systemd/system/openhelm-voice.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart voice
+  tags:
+    - voice
+
+- name: Enable voice control service
+  ansible.builtin.systemd:
+    name: openhelm-voice
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - voice
+
+# =============================================================================
+# AI API Server
+# =============================================================================
+
+- name: Install AI API dependencies
+  ansible.builtin.pip:
+    name:
+      - fastapi
+      - uvicorn
+      - pydantic
+    executable: pip3
+  tags:
+    - ai-api
+
+- name: Create AI API directory
+  ansible.builtin.file:
+    path: /opt/openhelm/ai-api
+    state: directory
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - ai-api
+
+- name: Install AI API server
+  ansible.builtin.template:
+    src: ai-api.py.j2
+    dest: /opt/openhelm/ai-api/main.py
+    owner: "{{ openhelm_user.name }}"
+    group: "{{ openhelm_user.name }}"
+    mode: '0755'
+  tags:
+    - ai-api
+
+- name: Create AI API service
+  ansible.builtin.template:
+    src: openhelm-ai.service.j2
+    dest: /etc/systemd/system/openhelm-ai.service
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart ai-api
+  tags:
+    - ai-api
+
+- name: Enable AI API service
+  ansible.builtin.systemd:
+    name: openhelm-ai
+    enabled: true
+    state: started
+    daemon_reload: true
+  tags:
+    - ai-api
+
+# =============================================================================
+# Add user to required groups
+# =============================================================================
+
+- name: Add openhelm user to audio and video groups
+  ansible.builtin.user:
+    name: "{{ openhelm_user.name }}"
+    groups:
+      - audio
+      - video
+      - i2c
+    append: true
+  tags:
+    - groups

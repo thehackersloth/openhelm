@@ -1,0 +1,107 @@
+---
+# Storage Classes for OpenHelm
+# Local path provisioner for Pi cluster
+
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: rancher.io/local-path
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+# NAS storage on storage-pi node
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nas-storage
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+# Fast NVMe storage for databases
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: nvme-fast
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+# Persistent Volumes on Storage Node
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nas-media-pv
+  labels:
+    type: nas
+    content: media
+spec:
+  capacity:
+    storage: 500Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nas-storage
+  local:
+    path: /mnt/nas/media
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: openhelm.io/role
+              operator: In
+              values:
+                - storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nas-charts-pv
+  labels:
+    type: nas
+    content: charts
+spec:
+  capacity:
+    storage: 100Gi
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nas-storage
+  local:
+    path: /mnt/nas/charts
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: openhelm.io/role
+              operator: In
+              values:
+                - storage
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: nvme-database-pv
+  labels:
+    type: nvme
+    content: database
+spec:
+  capacity:
+    storage: 50Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: nvme-fast
+  local:
+    path: /mnt/nvme/databases
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: openhelm.io/role
+              operator: In
+              values:
+                - storage

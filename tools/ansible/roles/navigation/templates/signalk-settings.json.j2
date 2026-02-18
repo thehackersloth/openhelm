@@ -1,0 +1,64 @@
+{
+  "interfaces": {
+    "admin-ui": {
+      "port": {{ signalk_port | default(3000) }}
+    },
+    "ssl": {
+      "port": {{ signalk.ssl_port | default(3443) }},
+      "enabled": false
+    }
+  },
+  "ssl": false,
+  "mdns": {
+    "uuid": "{{ ansible_machine_id }}"
+  },
+  "vessel": {
+    "name": "OpenHelm",
+    "brand": "",
+    "type": "",
+    "mmsi": "",
+    "callsign": "",
+    "registration": "",
+    "uuid": "urn:mrn:signalk:uuid:{{ ansible_machine_id }}"
+  },
+  "pipedProviders": [
+    {
+      "id": "nmea-serial",
+      "pipeElements": [
+        {
+          "type": "providers/serialport",
+          "options": {
+            "device": "/dev/ttyUSB0",
+            "baudrate": 4800
+          }
+        },
+        {
+          "type": "providers/nmea0183-signalk"
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": "gpsd",
+      "pipeElements": [
+        {
+          "type": "providers/gpsd",
+          "options": {
+            "hostname": "localhost",
+            "port": 2947
+          }
+        }
+      ],
+      "enabled": true
+    }
+  ],
+  "logging": {
+    "winston": {
+      "loggingLevel": "info"
+    }
+  },
+  "security": {
+    "strategy": "./tokensecurity",
+    "allowedIPs": ["{{ network.subnet }}"]
+  }
+}

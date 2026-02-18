@@ -1,0 +1,20 @@
+[Unit]
+Description=OpenHelm Voice Control Service
+After=network.target mosquitto.service
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+WorkingDirectory=/opt/openhelm/voice
+ExecStart=/usr/bin/python3 /opt/openhelm/voice/voice-control.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Hardware access for audio
+SupplementaryGroups=audio
+
+[Install]
+WantedBy=multi-user.target

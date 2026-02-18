@@ -1,0 +1,64 @@
+# OpenHelm Nginx Main Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+include /etc/nginx/modules-enabled/*.conf;
+
+events {
+    worker_connections 768;
+    multi_accept on;
+}
+
+http {
+    # Basic Settings
+    sendfile on;
+    tcp_nopush on;
+    types_hash_max_size 2048;
+    server_tokens off;
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    # SSL Settings
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers on;
+
+    # Logging Settings
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+
+    # Gzip Settings
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_types text/plain text/css text/xml application/json application/javascript application/xml;
+
+    # Upstream definitions for cluster services
+    upstream signalk {
+        server {{ network.nodes.navigation }}:{{ signalk.port }};
+        keepalive 32;
+    }
+
+    upstream grafana {
+        server {{ network.nodes.storage }}:{{ influxdb.port | default(3001) }};
+        keepalive 32;
+    }
+
+    upstream ai-api {
+        server {{ network.nodes.ai }}:8888;
+        keepalive 32;
+    }
+
+    # WebSocket upgrade mapping
+    map $http_upgrade $connection_upgrade {
+        default upgrade;
+        '' close;
+    }
+
+    # Include site configs
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}

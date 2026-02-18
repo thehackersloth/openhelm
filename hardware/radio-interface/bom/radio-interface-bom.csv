@@ -1,0 +1,95 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Radio Interface HAT v1.0
+# Interfaces with VHF marine radio, HAM transceiver, and SDR receivers
+# Provides: PTT control, audio I/O, CI-V/CAT control, DSC decode
+# Total BOM cost: ~$55
+
+# Audio Codec - High quality audio for radio interface
+U1,1,WM8731 Audio Codec,Cirrus Logic,WM8731SEDS/V,WM8731SEDS/V-ND,$6.25,24-bit stereo codec I2S interface
+Y1,1,12.288MHz Crystal,Abracon,ABM8-12.288MHZ-B2-T,535-9088-1-ND,$0.45,Audio master clock
+C1,2,22pF 0402 NP0,Yageo,CC0402JRNPO9BN220,311-1026-1-ND,$0.10,Crystal load
+C2,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Codec decoupling
+C3,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,Analog supply bypass
+
+# Microphone Input (Electret + Dynamic)
+U2,1,SSM2167 Mic Preamp,Analog Devices,SSM2167-1RMZ-R7,SSM2167-1RMZ-R7CT-ND,$2.85,Low noise mic preamp with compression
+R1,1,2.2K 0402,Yageo,RC0402JR-072K2L,311-2.2KJRCT-ND,$0.10,Mic bias resistor
+C4,1,4.7uF 0603,Samsung,CL10A475KQ8NNNC,1276-1184-1-ND,$0.12,Mic coupling
+C5,1,100pF 0402,Yageo,CC0402JRNPO9BN101,311-1024-1-ND,$0.10,RF filtering
+J1,1,3.5mm TRRS Jack,CUI,SJ-43514,CP-43514-ND,$1.25,Headset jack (mic+speaker+PTT)
+
+# Speaker/Headphone Output
+U3,1,TPA6130A2 Headphone Amp,TI,TPA6130A2RTJR,296-35331-1-ND,$2.15,Stereo headphone amp 138mW
+C6,2,1uF 0402,Samsung,CL05A105KA5NQNC,1276-1067-1-ND,$0.10,Output coupling
+R2,2,22R 0402,Yageo,RC0402JR-0722RL,311-22JRCT-ND,$0.10,Output protection
+
+# PTT (Push-To-Talk) Control
+Q1,1,2N7002 N-FET,ON Semi,2N7002LT1G,2N7002LT1GOSCT-ND,$0.18,PTT switch (open drain)
+R3,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,PTT pull-up
+D1,1,1N4148 Diode,ON Semi,1N4148TR,1N4148FSCT-ND,$0.10,Flyback protection
+J2,1,3.5mm Mono Jack,CUI,SJ-3523-SMT,CP-3523SJCT-ND,$0.85,PTT footswitch input
+
+# CI-V / CAT Control (for Icom/Yaesu/Kenwood)
+U4,1,MAX3232 RS232,Analog Devices,MAX3232CSE+,MAX3232CSE+-ND,$2.95,Level shifter for CI-V
+C7,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Charge pump caps
+J3,1,3.5mm TRS Jack,CUI,SJ-3523-SMT,CP-3523SJCT-ND,$0.85,CI-V connector (Icom standard)
+J4,1,8-pin Mini-DIN,CUI,MD-80,CP-7080-ND,$2.15,Yaesu/Kenwood CAT port
+
+# Audio Isolation (galvanic isolation for radio)
+U5,1,IL712 Audio Isolator,NVE,IL712-3E,IL712-3E-ND,$4.25,1500V isolation for TX audio
+T1,1,Audio Transformer,Triad,TY-250P,237-1969-ND,$3.85,600:600 ohm for RX audio isolation
+
+# VOX (Voice Operated Switch)
+U6,1,LM393 Comparator,TI,LM393DR,296-1016-1-ND,$0.45,VOX threshold detector
+R4,1,100K Trim Pot,Bourns,3362P-1-104LF,3362P-104LFCT-ND,$0.95,VOX sensitivity adjust
+C8,1,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,Audio envelope filter
+R5,2,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Comparator bias
+
+# CTCSS/DCS Encoder/Decoder
+# (Software-based using audio codec, no dedicated hardware needed)
+
+# Squelch Input (detect radio activity)
+U7,1,74LVC1G14 Schmitt,Nexperia,74LVC1G14GW,1727-2823-1-ND,$0.35,Squelch signal conditioning
+R6,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Input bias
+C9,1,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Debounce
+
+# DSC (Digital Selective Calling) Decoder
+# Uses audio input + software decoding - no special hardware
+# NMEA output: DSC messages appear as DSC sentences
+
+# SDR Interface (for RTL-SDR or HackRF)
+J5,1,USB-A Connector,Amphenol,UE27AC54100,UE27AC54100CT-ND,$0.95,USB for SDR dongle
+U8,1,USB Hub 4-port,Microchip,USB2514B-I/ML,USB2514B-I/ML-ND,$3.85,USB hub for multiple SDRs
+
+# Radio Power Control (12V switched)
+Q2,1,IRF9540N P-FET,Infineon,IRF9540NPBF,IRF9540NPBF-ND,$1.45,High-side 12V switch
+Q3,1,2N7002 N-FET,ON Semi,2N7002LT1G,2N7002LT1GOSCT-ND,$0.18,P-FET gate driver
+R7,1,10K 0402,Yageo,RC0402JR-0710KL,311-10KJRCT-ND,$0.10,Gate pull-up
+D2,1,SS34 Schottky,ON Semi,SS34,SS34FSCT-ND,$0.35,Flyback protection
+J6,1,Anderson PP15,Anderson,1327G5,N/A - Anderson,$2.50,12V output to radio
+
+# Power Section
+U9,1,LM2596 5V Module,Generic,LM2596,N/A - Amazon,$3.50,12V to 5V for logic
+C10,2,100uF 25V,Panasonic,EEE-FK1E101P,P19577CT-ND,$0.75,Power filter
+
+# Pi Interface
+J7,1,40-pin GPIO Header,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT connector
+J8,1,I2S Header 6-pin,Samtec,TSW-106-07-G-S,SAM1029-06-ND,$0.35,I2S audio to Pi
+
+# Connectors for Radio Interface
+J9,1,RJ45 Modular Jack,Amphenol,RJHSE-5381,RJHSE-5381-ND,$1.25,Standard radio interface (Yaesu)
+J10,1,6-pin Mini-DIN,CUI,MD-60,CP-7060-ND,$1.85,Kenwood/TM-D710 interface
+
+# Status LEDs
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power
+LED2,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,TX active
+LED3,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,RX active
+LED4,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,PTT active
+R8,4,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current limit
+
+# ESD Protection
+U10,1,TPD4E001 USB ESD,TI,TPD4E001DCKR,296-26839-1-ND,$0.55,USB ESD protection
+U11,1,PESD5V0S4UD,Nexperia,PESD5V0S4UD,1727-3612-1-ND,$0.45,Audio line ESD
+
+# Misc
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting

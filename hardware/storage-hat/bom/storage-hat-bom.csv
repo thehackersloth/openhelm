@@ -1,0 +1,48 @@
+Reference,Quantity,Value,Footprint,Description,DigiKey_PN,Manufacturer,MPN,Unit_Price,Notes
+"NVMe M.2 Interface (Dual)",,,,,,,,
+J1-J2,2,"M.2 Key M Socket","Molex_2199230-5","M.2 2280 Socket","WM14376CT-ND","Molex","2199230-5",4.25,"NVMe SSD sockets"
+C1-C8,8,"100nF 10V","0402","M.2 bypass","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"Per-socket bypass caps"
+C9-C12,4,"10uF 10V","0603","M.2 bulk","1276-1935-1-ND","Samsung","CL10A106MQ8NNNC",0.08,"Bulk capacitance"
+"PCIe Switch (2x NVMe to 1x Pi)",,,,,,,,
+U1,1,"ASM2824","BGA-196","PCIe 3.0 Switch","--","ASMedia","ASM2824",25.00,"4-port PCIe switch - check LCSC/Mouser"
+Y1,1,"100MHz MEMS","2520","PCIe clock","SIT1533AI-J4-DCC-100.000000CT-ND","SiTime","SIT1533AI-J4-DCC-100.000",2.85,"PCIe reference clock"
+C13-C24,12,"100nF 10V","0402","Switch bypass","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"ASM2824 bypass"
+C25-C26,2,"10uF 10V","0805","Switch bulk","1276-1871-1-ND","Samsung","CL21A106KQCLNNC",0.25,"Bulk capacitance"
+"PCIe Interface to Pi 5",,,,,,,,
+J3,1,"FPC 22-pin 0.5mm","Molex_5051102291","Pi PCIe connector","WM21927CT-ND","Molex","5051102291",2.45,"Pi 5 PCIe FPC"
+FPC1,1,"FPC Cable 22-pin 50mm","0.5mm pitch","PCIe cable","WM25655-ND","Molex","15168-0209",3.50,"SPARE RECOMMENDED"
+"3.3V Power Rail (10A for dual NVMe)",,,,,,,,
+U2,1,"TPS568230","QFN-28","3.3V 8A Buck","296-TPS568230RVCR-ND","Texas Instruments","TPS568230RVCR",3.25,"High-current 3.3V"
+L1,1,"0.33uH 20A","Coilcraft XAL1010","Buck inductor","XAL1010-331MEB-ND","Coilcraft","XAL1010-331MEB",2.85,"Low DCR power inductor"
+C27,1,"100uF 10V","1206 X5R","Output bulk","1276-6771-1-ND","Samsung","CL31A107MQCLNNC",0.55,"Output filtering"
+C28-C30,3,"22uF 10V","0805 X5R","Output MLCCs","1276-6455-1-ND","Samsung","CL21A226MQQNNNE",0.15,"Low ESR output"
+R1-R3,3,"Feedback","0402 1%","Set 3.3V","--","--","--",0.02,"See datasheet"
+"SATA Interface (Alternative)",,,,,,,,
+U3,1,"JMS586","QFN-48","SATA to USB 3.0","--","JMicron","JMS586",8.50,"Dual SATA to USB - check LCSC"
+J4-J5,2,"SATA Data","7-pin","SATA Connectors","AE10329-ND","Amphenol","10118193-0002LF",1.25,"SATA data ports"
+J6-J7,2,"SATA Power","15-pin","SATA Power","WM4783-ND","Molex","675820000",0.95,"SATA power connectors"
+"USB 3.0 Interface (to Pi)",,,,,,,,
+J8,1,"USB-C Receptacle","USB-C 16-pin","USB 3.0 to Pi","2073-USB4110-GF-ACT-ND","GCT","USB4110-GF-A",0.95,"USB-C for data"
+ESD1,1,"USBLC6-2SC6","SOT-23-6","USB ESD","497-7880-1-ND","STMicroelectronics","USBLC6-2SC6",0.45,"USB ESD protection"
+"Activity LEDs",,,,,,,,
+LED1-LED2,2,"LED 0603 Blue","0603","NVMe Activity","160-1647-1-ND","Lite-On","LTST-C191KBKT",0.22,"Disk activity"
+LED3-LED4,2,"LED 0603 Green","0603","SATA Activity","160-1446-1-ND","Lite-On","LTST-C191KGKT",0.18,"SATA activity"
+LED5,1,"LED 0603 Yellow","0603","Power Good","160-1448-1-ND","Lite-On","LTST-C191SYKT",0.18,"Power OK indicator"
+R4-R8,5,"1k","0402","LED resistors","RMCF0402FT1K00CT-ND","Stackpole","RMCF0402FT1K00",0.02,"LED current limiting"
+"Thermal Management",,,,,,,,
+HS1,1,"Heatsink 40x40x10mm","Aluminum","PCIe switch cooling","294-1063-ND","Wakefield-Vette","627-40AB",3.15,"Switch heatsink"
+TIM1,1,"Thermal pad 40x40mm","0.5mm thick","Thermal interface","345-1592-ND","3M","8810",2.50,"Switch to heatsink"
+FAN1,1,"40x40x10mm 5V Fan","Sunon_MF40100V1","Enclosure fan","259-1551-ND","Sunon","MF40100V1-1000U-A99",5.25,"NAS enclosure ventilation"
+J9,1,"JST-XH 2-pin","JST_XH_B2B","Fan connector","455-2247-ND","JST","B2B-XH-A",0.15,"Fan power"
+Q1,1,"2N7002","SOT-23","Fan PWM","2N7002K-T1-GE3CT-ND","Vishay","2N7002K-T1-GE3",0.18,"Fan speed control"
+"Enclosure Integration",,,,,,,,
+J10,1,"Barrel Jack 5.5x2.1mm","CUI_PJ-002A","External power","CP-002A-ND","CUI Devices","PJ-002A",0.85,"Optional external 5V input"
+J11,1,"2x20 Header","Raspberry Pi GPIO","Pi Connection","S7123-ND","Sullins","PPTC202LFBN-RC",2.25,"GPIO header"
+"Mechanical",,,,,,,,
+H1-H4,4,"M2.5 Standoff 25mm","HEX F-F","Tall stack","732-12937-ND","Würth","9774250360R",0.55,"Tall standoffs for drives"
+H5-H8,4,"M2 Standoff 3mm","HEX F-F","M.2 mount","732-12926-ND","Würth","9774030360R",0.28,"SSD standoffs"
+SCR1-SCR4,4,"M2 x 3mm Screw","Pan Head","M.2 Screw","36-9191-3-ND","Keystone","9191-3",0.12,"SSD mounting screws"
+PCB,1,"4-layer 85x85mm","Extended HAT","FR4 1.6mm ENIG","--","PCBWay/JLCPCB","Custom",9.00,"Controlled impedance required"
+"Recommended NVMe Drives (Not Included)",,,,,,,,
+--,2,"WD Red SN700 1TB","M.2 2280","NAS NVMe","--","Western Digital","WDS100T1R0C",95.00,"NAS-optimized, low power"
+--,2,"Samsung 870 EVO 1TB","SATA","Alternative","--","Samsung","MZ-77E1T0B/AM",85.00,"Reliable SATA option"

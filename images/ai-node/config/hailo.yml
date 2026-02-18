@@ -1,0 +1,72 @@
+# OpenHelm AI Node - Hailo-8L Configuration
+# /etc/openhelm/hailo.yml
+
+hailo:
+  device: /dev/hailo0
+  power_mode: performance  # performance, balanced, low_power
+
+models:
+  object_detection:
+    name: yolov8s
+    path: /opt/openhelm/models/yolov8s_hailo8l.hef
+    input_resolution: [640, 640]
+    confidence_threshold: 0.5
+    nms_threshold: 0.45
+
+  vessel_detection:
+    name: vessel_detector
+    path: /opt/openhelm/models/vessel_detector.hef
+    input_resolution: [640, 640]
+    confidence_threshold: 0.6
+    classes:
+      - sailboat
+      - motorboat
+      - cargo_ship
+      - fishing_vessel
+      - kayak
+      - buoy
+      - person_overboard
+
+  person_detection:
+    name: person_detector
+    path: /opt/openhelm/models/person_detector.hef
+    input_resolution: [416, 416]
+    confidence_threshold: 0.7
+
+cameras:
+  forward:
+    source: /dev/video0
+    resolution: [1920, 1080]
+    fps: 15
+    model: object_detection
+
+  aft:
+    source: /dev/video1
+    resolution: [1280, 720]
+    fps: 10
+    model: vessel_detection
+
+alerts:
+  collision_warning:
+    enabled: true
+    min_distance_meters: 100
+    classes: [sailboat, motorboat, cargo_ship]
+
+  mob_detection:
+    enabled: true
+    confidence_threshold: 0.8
+    alert_sound: /opt/openhelm/sounds/mob_alarm.wav
+
+mqtt:
+  broker: mqtt.boat.local
+  port: 1883
+  topics:
+    detections: openhelm/ai/detections
+    alerts: openhelm/alerts/ai
+    status: openhelm/status/ai
+
+inference:
+  batch_size: 1
+  num_threads: 4
+  use_tracking: true
+  tracking_max_age: 30

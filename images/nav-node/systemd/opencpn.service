@@ -1,0 +1,30 @@
+[Unit]
+Description=OpenCPN Chart Plotter
+Documentation=https://opencpn.org
+After=graphical.target signalk.service
+Wants=graphical.target
+
+[Service]
+Type=simple
+User=openhelm
+Group=openhelm
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/openhelm/.Xauthority
+Environment=HOME=/home/openhelm
+
+# Wait for X server to be ready
+ExecStartPre=/bin/bash -c 'until xdpyinfo -display :0 >/dev/null 2>&1; do sleep 1; done'
+
+# Start OpenCPN
+ExecStart=/usr/bin/opencpn
+
+# Restart on failure
+Restart=on-failure
+RestartSec=10
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

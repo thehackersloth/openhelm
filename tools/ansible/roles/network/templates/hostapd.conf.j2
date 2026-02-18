@@ -1,0 +1,38 @@
+# OpenHelm WiFi Access Point Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Interface and driver
+interface={{ wifi_interface | default('wlan0') }}
+driver=nl80211
+
+# Network settings
+ssid={{ wifi_ssid | default(network.wifi.ssid) }}
+hw_mode=g
+channel={{ wifi_channel | default(network.wifi.channel) }}
+ieee80211n=1
+wmm_enabled=1
+
+# Country code for regulatory compliance
+country_code={{ network.wifi.country_code }}
+
+# Security settings
+auth_algs=1
+wpa=2
+wpa_passphrase={{ network.wifi.password }}
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
+
+# Maximum clients
+max_num_sta=20
+
+# Logging
+logger_syslog=-1
+logger_syslog_level=2
+logger_stdout=-1
+logger_stdout_level=2
+
+# Enable 802.11d for international roaming
+ieee80211d=1
+
+# Hide SSID (optional)
+ignore_broadcast_ssid=0

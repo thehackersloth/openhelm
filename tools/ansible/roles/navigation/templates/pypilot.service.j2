@@ -1,0 +1,20 @@
+[Unit]
+Description=PyPilot Autopilot System
+Documentation=https://pypilot.org
+After=network.target signalk.service
+
+[Service]
+Type=simple
+User={{ openhelm_user.name }}
+Group={{ openhelm_user.name }}
+ExecStart=/usr/bin/python3 -m pypilot.autopilot
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+# Allow access to serial ports and GPIO
+SupplementaryGroups=dialout gpio
+
+[Install]
+WantedBy=multi-user.target

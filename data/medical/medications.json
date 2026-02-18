@@ -1,0 +1,986 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2024-01-15",
+  "disclaimer": "Always verify dosages and check for contraindications before administering any medication. When in doubt, consult a medical professional via radio or satellite communication.",
+
+  "categories": {
+    "analgesics": "Pain relievers",
+    "anti_inflammatory": "Inflammation reducers",
+    "antihistamines": "Allergy medications",
+    "gastrointestinal": "Stomach and digestive",
+    "antibiotics": "Infection fighters",
+    "cardiac": "Heart medications",
+    "respiratory": "Breathing aids",
+    "topical": "Skin treatments",
+    "emergency": "Emergency medications",
+    "seasickness": "Motion sickness",
+    "eye_ear": "Eye and ear treatments",
+    "vitamins": "Supplements"
+  },
+
+  "medications": {
+    "acetaminophen": {
+      "id": "acetaminophen",
+      "brand_names": ["Tylenol", "Paracetamol"],
+      "category": "analgesics",
+      "uses": ["Pain relief", "Fever reduction"],
+      "forms": [
+        {"form": "tablet", "strength": "500mg"},
+        {"form": "tablet", "strength": "325mg"},
+        {"form": "liquid", "strength": "160mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "500-1000mg every 4-6 hours",
+        "max_single": "1000mg",
+        "max_daily": "3000mg",
+        "notes": "Lower max (2000mg) for liver disease or alcohol use"
+      },
+      "child_dosage": {
+        "by_weight": "10-15mg/kg every 4-6 hours",
+        "max_daily": "5 doses per 24 hours"
+      },
+      "contraindications": [
+        "Severe liver disease",
+        "Allergy to acetaminophen"
+      ],
+      "warnings": [
+        "Do not exceed maximum daily dose",
+        "Avoid alcohol while taking",
+        "Check other medications for acetaminophen content"
+      ],
+      "interactions": [
+        {"drug": "Warfarin", "effect": "May increase bleeding risk with chronic use"},
+        {"drug": "Alcohol", "effect": "Increased liver toxicity risk"}
+      ],
+      "pregnancy": "Generally safe in pregnancy (Category B)",
+      "onset": "30-60 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "ibuprofen": {
+      "id": "ibuprofen",
+      "brand_names": ["Advil", "Motrin", "Nurofen"],
+      "category": "anti_inflammatory",
+      "uses": ["Pain relief", "Fever reduction", "Inflammation"],
+      "forms": [
+        {"form": "tablet", "strength": "200mg"},
+        {"form": "tablet", "strength": "400mg"},
+        {"form": "liquid", "strength": "100mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "200-400mg every 4-6 hours",
+        "max_single": "400mg (OTC), 800mg (prescription)",
+        "max_daily": "1200mg (OTC), 3200mg (prescription)",
+        "notes": "Take with food to reduce stomach upset"
+      },
+      "child_dosage": {
+        "by_weight": "5-10mg/kg every 6-8 hours",
+        "notes": "Not for children under 6 months"
+      },
+      "contraindications": [
+        "Allergy to NSAIDs or aspirin",
+        "Active stomach ulcer",
+        "Severe kidney disease",
+        "Third trimester of pregnancy",
+        "Active bleeding"
+      ],
+      "warnings": [
+        "Take with food",
+        "May worsen asthma",
+        "Can affect kidney function",
+        "Increased cardiovascular risk with prolonged use"
+      ],
+      "interactions": [
+        {"drug": "Aspirin", "effect": "May reduce aspirin's heart protection"},
+        {"drug": "Blood thinners", "effect": "Increased bleeding risk"},
+        {"drug": "Lithium", "effect": "Increased lithium levels"},
+        {"drug": "Blood pressure medications", "effect": "May reduce effectiveness"}
+      ],
+      "pregnancy": "Avoid, especially third trimester",
+      "onset": "30-60 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "aspirin": {
+      "id": "aspirin",
+      "brand_names": ["Bayer", "Bufferin"],
+      "category": "anti_inflammatory",
+      "uses": ["Pain relief", "Fever reduction", "Heart attack (emergency)", "Blood thinning"],
+      "forms": [
+        {"form": "tablet", "strength": "325mg"},
+        {"form": "tablet", "strength": "81mg (low-dose)"}
+      ],
+      "adult_dosage": {
+        "pain_fever": "325-650mg every 4-6 hours",
+        "max_daily": "4000mg",
+        "heart_attack_emergency": "325mg chewed immediately"
+      },
+      "contraindications": [
+        "Allergy to aspirin or NSAIDs",
+        "Active bleeding",
+        "Children under 16 (Reye's syndrome risk)",
+        "Last trimester of pregnancy",
+        "Bleeding disorders"
+      ],
+      "warnings": [
+        "Not for children with viral illness",
+        "May cause stomach bleeding",
+        "Stop before surgery"
+      ],
+      "interactions": [
+        {"drug": "Blood thinners", "effect": "Significantly increased bleeding risk"},
+        {"drug": "Methotrexate", "effect": "Increased toxicity"},
+        {"drug": "Other NSAIDs", "effect": "Increased bleeding and stomach risk"}
+      ],
+      "emergency_use": {
+        "heart_attack": "Chew 1 regular aspirin (325mg) at first sign of heart attack if not allergic"
+      },
+      "onset": "15-30 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "diphenhydramine": {
+      "id": "diphenhydramine",
+      "brand_names": ["Benadryl"],
+      "category": "antihistamines",
+      "uses": ["Allergic reactions", "Itching", "Sleep aid", "Motion sickness"],
+      "forms": [
+        {"form": "capsule", "strength": "25mg"},
+        {"form": "tablet", "strength": "25mg"},
+        {"form": "liquid", "strength": "12.5mg/5ml"}
+      ],
+      "adult_dosage": {
+        "allergies": "25-50mg every 4-6 hours",
+        "max_daily": "300mg",
+        "sleep": "50mg 30 minutes before bed"
+      },
+      "child_dosage": {
+        "by_weight": "1-1.25mg/kg every 4-6 hours",
+        "notes": "Not for children under 2 without medical advice"
+      },
+      "contraindications": [
+        "Narrow-angle glaucoma",
+        "Urinary retention",
+        "Severe asthma attack in progress"
+      ],
+      "warnings": [
+        "Causes significant drowsiness",
+        "Do not operate machinery",
+        "May cause excitability in children",
+        "Avoid alcohol"
+      ],
+      "interactions": [
+        {"drug": "Other sedatives", "effect": "Increased sedation"},
+        {"drug": "Alcohol", "effect": "Increased drowsiness"},
+        {"drug": "MAO inhibitors", "effect": "Dangerous interaction"}
+      ],
+      "emergency_use": {
+        "mild_allergic_reaction": "50mg immediately, may repeat in 4 hours"
+      },
+      "onset": "15-30 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "loratadine": {
+      "id": "loratadine",
+      "brand_names": ["Claritin", "Alavert"],
+      "category": "antihistamines",
+      "uses": ["Allergies", "Hay fever", "Hives"],
+      "forms": [
+        {"form": "tablet", "strength": "10mg"},
+        {"form": "liquid", "strength": "5mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "10mg once daily",
+        "max_daily": "10mg"
+      },
+      "child_dosage": {
+        "ages_2_5": "5mg once daily",
+        "ages_6_plus": "10mg once daily"
+      },
+      "contraindications": [
+        "Allergy to loratadine"
+      ],
+      "warnings": [
+        "Non-drowsy but may still cause mild sedation in some",
+        "Reduce dose in severe liver/kidney disease"
+      ],
+      "advantages": [
+        "Once daily dosing",
+        "Less drowsy than diphenhydramine",
+        "Good for daily allergy control"
+      ],
+      "onset": "1-3 hours",
+      "duration": "24 hours"
+    },
+
+    "cetirizine": {
+      "id": "cetirizine",
+      "brand_names": ["Zyrtec"],
+      "category": "antihistamines",
+      "uses": ["Allergies", "Hives", "Itching"],
+      "forms": [
+        {"form": "tablet", "strength": "10mg"},
+        {"form": "liquid", "strength": "5mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "10mg once daily",
+        "max_daily": "10mg"
+      },
+      "child_dosage": {
+        "ages_2_5": "2.5-5mg once daily",
+        "ages_6_plus": "5-10mg once daily"
+      },
+      "warnings": [
+        "May cause more drowsiness than loratadine"
+      ],
+      "onset": "1 hour",
+      "duration": "24 hours"
+    },
+
+    "dimenhydrinate": {
+      "id": "dimenhydrinate",
+      "brand_names": ["Dramamine"],
+      "category": "seasickness",
+      "uses": ["Motion sickness", "Nausea", "Vomiting"],
+      "forms": [
+        {"form": "tablet", "strength": "50mg"},
+        {"form": "chewable", "strength": "50mg"}
+      ],
+      "adult_dosage": {
+        "prevention": "50-100mg 30 minutes before travel",
+        "treatment": "50-100mg every 4-6 hours",
+        "max_daily": "400mg"
+      },
+      "child_dosage": {
+        "ages_2_5": "12.5-25mg every 6-8 hours",
+        "ages_6_12": "25-50mg every 6-8 hours"
+      },
+      "contraindications": [
+        "Newborns"
+      ],
+      "warnings": [
+        "Causes drowsiness",
+        "Take before symptoms start for best effect"
+      ],
+      "onset": "30 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "meclizine": {
+      "id": "meclizine",
+      "brand_names": ["Bonine", "Antivert"],
+      "category": "seasickness",
+      "uses": ["Motion sickness", "Vertigo"],
+      "forms": [
+        {"form": "tablet", "strength": "25mg"},
+        {"form": "chewable", "strength": "25mg"}
+      ],
+      "adult_dosage": {
+        "motion_sickness": "25-50mg 1 hour before travel",
+        "max_daily": "50mg"
+      },
+      "advantages": [
+        "Less drowsy than Dramamine",
+        "Once daily dosing",
+        "Longer duration"
+      ],
+      "onset": "1 hour",
+      "duration": "24 hours"
+    },
+
+    "scopolamine": {
+      "id": "scopolamine",
+      "brand_names": ["Transderm Scop"],
+      "category": "seasickness",
+      "uses": ["Motion sickness prevention"],
+      "forms": [
+        {"form": "patch", "strength": "1.5mg (delivers 1mg over 72 hours)"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply 1 patch behind ear 4 hours before travel",
+        "duration": "Replace every 72 hours",
+        "max": "1 patch at a time"
+      },
+      "contraindications": [
+        "Glaucoma",
+        "Urinary retention",
+        "Children under 10"
+      ],
+      "warnings": [
+        "Wash hands after applying/removing",
+        "May cause dry mouth, blurred vision",
+        "Do not cut patches",
+        "Prescription only in most countries"
+      ],
+      "onset": "4 hours (apply before needed)",
+      "duration": "72 hours per patch"
+    },
+
+    "omeprazole": {
+      "id": "omeprazole",
+      "brand_names": ["Prilosec", "Losec"],
+      "category": "gastrointestinal",
+      "uses": ["Heartburn", "GERD", "Stomach ulcers"],
+      "forms": [
+        {"form": "capsule", "strength": "20mg"}
+      ],
+      "adult_dosage": {
+        "standard": "20mg once daily before breakfast",
+        "duration": "14 days for OTC use"
+      },
+      "warnings": [
+        "Take 30 minutes before eating",
+        "Not for immediate heartburn relief",
+        "Long-term use may affect vitamin B12 absorption"
+      ],
+      "onset": "1-4 days for full effect",
+      "duration": "24 hours"
+    },
+
+    "famotidine": {
+      "id": "famotidine",
+      "brand_names": ["Pepcid"],
+      "category": "gastrointestinal",
+      "uses": ["Heartburn", "Acid indigestion"],
+      "forms": [
+        {"form": "tablet", "strength": "10mg"},
+        {"form": "tablet", "strength": "20mg"}
+      ],
+      "adult_dosage": {
+        "prevention": "10-20mg 15-60 minutes before meals",
+        "treatment": "10-20mg every 12 hours",
+        "max_daily": "40mg"
+      },
+      "onset": "30 minutes",
+      "duration": "10-12 hours"
+    },
+
+    "calcium_carbonate": {
+      "id": "calcium_carbonate",
+      "brand_names": ["Tums", "Rolaids"],
+      "category": "gastrointestinal",
+      "uses": ["Immediate heartburn relief", "Acid indigestion"],
+      "forms": [
+        {"form": "chewable", "strength": "500mg"},
+        {"form": "chewable", "strength": "750mg"}
+      ],
+      "adult_dosage": {
+        "standard": "500-1500mg as needed",
+        "max_daily": "7500mg"
+      },
+      "advantages": [
+        "Immediate relief",
+        "Safe in pregnancy"
+      ],
+      "onset": "Immediate",
+      "duration": "1-2 hours"
+    },
+
+    "loperamide": {
+      "id": "loperamide",
+      "brand_names": ["Imodium"],
+      "category": "gastrointestinal",
+      "uses": ["Diarrhea"],
+      "forms": [
+        {"form": "capsule", "strength": "2mg"},
+        {"form": "liquid", "strength": "1mg/5ml"}
+      ],
+      "adult_dosage": {
+        "initial": "4mg after first loose stool",
+        "maintenance": "2mg after each subsequent loose stool",
+        "max_daily": "16mg"
+      },
+      "contraindications": [
+        "Bloody diarrhea",
+        "High fever",
+        "Bacterial infection suspected",
+        "Children under 2"
+      ],
+      "warnings": [
+        "Do not use if fever or blood in stool",
+        "Not for long-term use",
+        "Stay hydrated"
+      ],
+      "onset": "1 hour",
+      "duration": "Up to 24 hours"
+    },
+
+    "bismuth_subsalicylate": {
+      "id": "bismuth_subsalicylate",
+      "brand_names": ["Pepto-Bismol"],
+      "category": "gastrointestinal",
+      "uses": ["Upset stomach", "Diarrhea", "Nausea", "Heartburn"],
+      "forms": [
+        {"form": "tablet", "strength": "262mg"},
+        {"form": "liquid", "strength": "262mg/15ml"}
+      ],
+      "adult_dosage": {
+        "standard": "524mg every 30-60 minutes as needed",
+        "max_daily": "8 doses"
+      },
+      "contraindications": [
+        "Aspirin allergy",
+        "Children with viral illness",
+        "Taking blood thinners"
+      ],
+      "warnings": [
+        "May darken stool and tongue (normal)",
+        "Contains salicylate (aspirin-like)"
+      ],
+      "onset": "30 minutes",
+      "duration": "Several hours"
+    },
+
+    "ondansetron": {
+      "id": "ondansetron",
+      "brand_names": ["Zofran"],
+      "category": "gastrointestinal",
+      "uses": ["Severe nausea", "Vomiting"],
+      "forms": [
+        {"form": "tablet", "strength": "4mg"},
+        {"form": "dissolving tablet", "strength": "4mg"}
+      ],
+      "adult_dosage": {
+        "standard": "4-8mg every 8 hours as needed",
+        "max_daily": "24mg"
+      },
+      "notes": "Prescription medication - highly effective for severe nausea",
+      "onset": "30 minutes",
+      "duration": "8 hours"
+    },
+
+    "pseudoephedrine": {
+      "id": "pseudoephedrine",
+      "brand_names": ["Sudafed"],
+      "category": "respiratory",
+      "uses": ["Nasal congestion", "Sinus congestion"],
+      "forms": [
+        {"form": "tablet", "strength": "30mg"},
+        {"form": "tablet", "strength": "60mg"}
+      ],
+      "adult_dosage": {
+        "standard": "60mg every 4-6 hours",
+        "max_daily": "240mg"
+      },
+      "contraindications": [
+        "High blood pressure",
+        "Heart disease",
+        "MAO inhibitor use",
+        "Severe anxiety"
+      ],
+      "warnings": [
+        "May cause insomnia if taken late in day",
+        "Can raise blood pressure",
+        "May cause nervousness"
+      ],
+      "onset": "30 minutes",
+      "duration": "4-6 hours"
+    },
+
+    "guaifenesin": {
+      "id": "guaifenesin",
+      "brand_names": ["Mucinex", "Robitussin"],
+      "category": "respiratory",
+      "uses": ["Chest congestion", "Expectorant"],
+      "forms": [
+        {"form": "tablet", "strength": "400mg"},
+        {"form": "extended_release", "strength": "600mg"},
+        {"form": "liquid", "strength": "100mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "200-400mg every 4 hours",
+        "extended": "600-1200mg every 12 hours",
+        "max_daily": "2400mg"
+      },
+      "instructions": [
+        "Drink plenty of water",
+        "Helps loosen mucus"
+      ],
+      "onset": "30 minutes",
+      "duration": "4-12 hours depending on formulation"
+    },
+
+    "dextromethorphan": {
+      "id": "dextromethorphan",
+      "brand_names": ["Delsym", "Robitussin DM"],
+      "category": "respiratory",
+      "uses": ["Cough suppressant"],
+      "forms": [
+        {"form": "liquid", "strength": "10mg/5ml"},
+        {"form": "extended_liquid", "strength": "30mg/5ml"}
+      ],
+      "adult_dosage": {
+        "standard": "10-20mg every 4 hours",
+        "extended": "60mg every 12 hours",
+        "max_daily": "120mg"
+      },
+      "contraindications": [
+        "MAO inhibitor use"
+      ],
+      "warnings": [
+        "Do not use for productive cough",
+        "May cause drowsiness"
+      ],
+      "onset": "15-30 minutes",
+      "duration": "4-8 hours"
+    },
+
+    "hydrocortisone_cream": {
+      "id": "hydrocortisone_cream",
+      "brand_names": ["Cortaid", "Cortizone"],
+      "category": "topical",
+      "uses": ["Itching", "Skin irritation", "Rashes", "Insect bites"],
+      "forms": [
+        {"form": "cream", "strength": "0.5%"},
+        {"form": "cream", "strength": "1%"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply thin layer 2-4 times daily",
+        "duration": "Do not use more than 7 days without medical advice"
+      },
+      "contraindications": [
+        "Fungal infections",
+        "Open wounds",
+        "Face (without medical advice)"
+      ],
+      "warnings": [
+        "Not for prolonged use",
+        "Do not cover with bandage unless directed",
+        "Avoid eyes"
+      ]
+    },
+
+    "triple_antibiotic": {
+      "id": "triple_antibiotic",
+      "brand_names": ["Neosporin", "Triple Antibiotic"],
+      "category": "topical",
+      "uses": ["Minor cuts", "Scrapes", "Burns"],
+      "forms": [
+        {"form": "ointment", "strength": "Bacitracin/Neomycin/Polymyxin B"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply small amount 1-3 times daily",
+        "instructions": "Clean wound first, may cover with bandage"
+      },
+      "contraindications": [
+        "Deep wounds",
+        "Puncture wounds",
+        "Animal bites",
+        "Serious burns"
+      ],
+      "warnings": [
+        "Stop if rash develops (may indicate allergy to neomycin)"
+      ]
+    },
+
+    "clotrimazole": {
+      "id": "clotrimazole",
+      "brand_names": ["Lotrimin", "Canesten"],
+      "category": "topical",
+      "uses": ["Athlete's foot", "Jock itch", "Ringworm", "Fungal infections"],
+      "forms": [
+        {"form": "cream", "strength": "1%"},
+        {"form": "spray", "strength": "1%"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply thin layer twice daily",
+        "duration": "Continue for 2 weeks, or 1 week after symptoms resolve"
+      },
+      "instructions": [
+        "Clean and dry area before applying",
+        "Complete full course even if symptoms improve"
+      ]
+    },
+
+    "benzocaine": {
+      "id": "benzocaine",
+      "brand_names": ["Orajel", "Anbesol"],
+      "category": "topical",
+      "uses": ["Tooth pain", "Mouth sores", "Gum pain"],
+      "forms": [
+        {"form": "gel", "strength": "10%"},
+        {"form": "gel", "strength": "20%"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply small amount directly to affected area",
+        "frequency": "Up to 4 times daily"
+      },
+      "warnings": [
+        "Not for children under 2 (methemoglobinemia risk)",
+        "Do not swallow",
+        "Temporary relief only"
+      ],
+      "onset": "1 minute",
+      "duration": "15-30 minutes"
+    },
+
+    "epinephrine": {
+      "id": "epinephrine",
+      "brand_names": ["EpiPen", "Adrenaclick"],
+      "category": "emergency",
+      "uses": ["Severe allergic reaction (anaphylaxis)", "Life-threatening emergency"],
+      "forms": [
+        {"form": "auto_injector", "strength": "0.3mg (adult)"},
+        {"form": "auto_injector", "strength": "0.15mg (child)"}
+      ],
+      "adult_dosage": {
+        "emergency": "0.3mg intramuscular (outer thigh)",
+        "repeat": "May repeat after 5-15 minutes if needed"
+      },
+      "child_dosage": {
+        "under_30kg": "0.15mg (EpiPen Jr)",
+        "over_30kg": "0.3mg (adult EpiPen)"
+      },
+      "instructions": [
+        "INJECT THROUGH CLOTHING IF NEEDED",
+        "Inject into outer thigh",
+        "Hold for 10 seconds",
+        "Massage injection site",
+        "Call for emergency evacuation",
+        "Lay patient flat with legs elevated (if breathing)"
+      ],
+      "when_to_use": [
+        "Difficulty breathing",
+        "Swelling of throat/tongue",
+        "Multiple body systems affected",
+        "Known severe allergy + exposure",
+        "When in doubt, use it"
+      ],
+      "storage": "Room temperature, check expiration regularly",
+      "onset": "Seconds to minutes",
+      "duration": "15-20 minutes (may need second dose)"
+    },
+
+    "nitroglycerin": {
+      "id": "nitroglycerin",
+      "brand_names": ["Nitrostat"],
+      "category": "cardiac",
+      "uses": ["Chest pain (angina)", "Suspected heart attack"],
+      "forms": [
+        {"form": "sublingual_tablet", "strength": "0.4mg"}
+      ],
+      "adult_dosage": {
+        "standard": "1 tablet under tongue",
+        "repeat": "May repeat every 5 minutes up to 3 doses",
+        "instructions": "Sit or lie down before taking"
+      },
+      "contraindications": [
+        "Recent use of ED medications (Viagra, Cialis, etc.)",
+        "Very low blood pressure"
+      ],
+      "warnings": [
+        "May cause headache and dizziness",
+        "Patient should sit/lie down",
+        "Call for help if no relief after 3 doses"
+      ],
+      "storage": "Keep in original dark container, replace every 6 months",
+      "onset": "1-3 minutes",
+      "duration": "30 minutes"
+    },
+
+    "glucose_tablets": {
+      "id": "glucose_tablets",
+      "brand_names": ["Dex4", "BD Glucose"],
+      "category": "emergency",
+      "uses": ["Low blood sugar (hypoglycemia)"],
+      "forms": [
+        {"form": "tablet", "strength": "4g glucose"}
+      ],
+      "adult_dosage": {
+        "standard": "4 tablets (16g glucose)",
+        "repeat": "Wait 15 minutes, repeat if needed"
+      },
+      "when_to_use": [
+        "Diabetic with symptoms of low blood sugar",
+        "Confusion, shakiness, sweating, weakness",
+        "Person is conscious and can swallow"
+      ],
+      "alternatives": [
+        "4 oz fruit juice",
+        "4 oz regular soda",
+        "1 tablespoon sugar or honey"
+      ],
+      "onset": "10-15 minutes"
+    },
+
+    "oral_rehydration_salts": {
+      "id": "ors",
+      "brand_names": ["Drip Drop", "Pedialyte", "WHO ORS"],
+      "category": "emergency",
+      "uses": ["Dehydration", "Diarrhea", "Vomiting", "Heat exhaustion"],
+      "forms": [
+        {"form": "powder_packet", "strength": "Mix with 1L water"}
+      ],
+      "adult_dosage": {
+        "mild": "1-2 liters over 4 hours",
+        "moderate": "2-4 liters over 4 hours",
+        "instructions": "Sip slowly, do not gulp"
+      },
+      "child_dosage": {
+        "standard": "50-100ml per kg over 4 hours"
+      },
+      "homemade_recipe": {
+        "water": "1 liter (clean)",
+        "sugar": "6 level teaspoons",
+        "salt": "1/2 level teaspoon",
+        "instructions": "Mix until dissolved. Use within 24 hours."
+      }
+    },
+
+    "amoxicillin": {
+      "id": "amoxicillin",
+      "brand_names": ["Amoxil", "Moxatag"],
+      "category": "antibiotics",
+      "prescription_required": true,
+      "uses": ["Bacterial infections", "Respiratory infections", "Skin infections", "UTI"],
+      "forms": [
+        {"form": "capsule", "strength": "250mg"},
+        {"form": "capsule", "strength": "500mg"}
+      ],
+      "adult_dosage": {
+        "mild": "250mg every 8 hours",
+        "moderate": "500mg every 8 hours",
+        "duration": "Usually 7-10 days",
+        "notes": "Complete full course"
+      },
+      "contraindications": [
+        "Penicillin allergy",
+        "Previous severe reaction to antibiotics"
+      ],
+      "warnings": [
+        "Complete full course even if feeling better",
+        "May cause diarrhea",
+        "May reduce effectiveness of birth control"
+      ],
+      "interactions": [
+        {"drug": "Warfarin", "effect": "May increase bleeding risk"}
+      ]
+    },
+
+    "ciprofloxacin": {
+      "id": "ciprofloxacin",
+      "brand_names": ["Cipro"],
+      "category": "antibiotics",
+      "prescription_required": true,
+      "uses": ["UTI", "Travelers diarrhea", "Skin infections"],
+      "forms": [
+        {"form": "tablet", "strength": "250mg"},
+        {"form": "tablet", "strength": "500mg"}
+      ],
+      "adult_dosage": {
+        "uti": "250-500mg every 12 hours for 3-7 days",
+        "travelers_diarrhea": "500mg every 12 hours for 1-3 days",
+        "skin": "500-750mg every 12 hours for 7-14 days"
+      },
+      "contraindications": [
+        "Children (tendon damage risk)",
+        "Pregnancy",
+        "Tendon disorders"
+      ],
+      "warnings": [
+        "Take 2 hours before or 6 hours after antacids",
+        "Avoid sun exposure",
+        "May cause tendon problems",
+        "Stay hydrated"
+      ],
+      "interactions": [
+        {"drug": "Antacids", "effect": "Reduces absorption"},
+        {"drug": "Warfarin", "effect": "Increased bleeding risk"},
+        {"drug": "NSAIDs", "effect": "Increased seizure risk"}
+      ]
+    },
+
+    "azithromycin": {
+      "id": "azithromycin",
+      "brand_names": ["Zithromax", "Z-Pack"],
+      "category": "antibiotics",
+      "prescription_required": true,
+      "uses": ["Respiratory infections", "Skin infections", "Travelers diarrhea"],
+      "forms": [
+        {"form": "tablet", "strength": "250mg"},
+        {"form": "tablet", "strength": "500mg"}
+      ],
+      "adult_dosage": {
+        "z_pack": "500mg day 1, then 250mg days 2-5",
+        "single_dose": "1000mg (travelers diarrhea)"
+      },
+      "advantages": [
+        "Once daily dosing",
+        "Short course",
+        "Good for penicillin-allergic patients"
+      ],
+      "warnings": [
+        "May prolong QT interval",
+        "Take on empty stomach or with food"
+      ]
+    },
+
+    "mupirocin": {
+      "id": "mupirocin",
+      "brand_names": ["Bactroban"],
+      "category": "antibiotics",
+      "prescription_required": true,
+      "uses": ["Skin infections", "Impetigo", "Infected wounds"],
+      "forms": [
+        {"form": "ointment", "strength": "2%"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply small amount 3 times daily",
+        "duration": "5-10 days"
+      },
+      "instructions": [
+        "Clean wound before applying",
+        "May cover with bandage"
+      ]
+    },
+
+    "silver_sulfadiazine": {
+      "id": "silver_sulfadiazine",
+      "brand_names": ["Silvadene"],
+      "category": "topical",
+      "prescription_required": true,
+      "uses": ["Burns", "Wound infection prevention"],
+      "forms": [
+        {"form": "cream", "strength": "1%"}
+      ],
+      "adult_dosage": {
+        "standard": "Apply 1/16 inch layer 1-2 times daily",
+        "instructions": "Keep burn covered at all times"
+      },
+      "contraindications": [
+        "Sulfa allergy",
+        "Pregnancy (near term)",
+        "Newborns"
+      ]
+    },
+
+    "artificial_tears": {
+      "id": "artificial_tears",
+      "brand_names": ["Systane", "Refresh", "GenTeal"],
+      "category": "eye_ear",
+      "uses": ["Dry eyes", "Eye irritation", "Foreign body flushing"],
+      "forms": [
+        {"form": "drops", "strength": "Various"}
+      ],
+      "adult_dosage": {
+        "standard": "1-2 drops as needed",
+        "frequency": "Up to 4-6 times daily or more"
+      },
+      "instructions": [
+        "Do not touch dropper to eye",
+        "May be used for flushing debris"
+      ]
+    },
+
+    "antibiotic_eye_drops": {
+      "id": "antibiotic_eye_drops",
+      "brand_names": ["Vigamox", "Ofloxacin ophthalmic"],
+      "category": "eye_ear",
+      "prescription_required": true,
+      "uses": ["Bacterial conjunctivitis", "Eye infections"],
+      "forms": [
+        {"form": "drops", "strength": "0.3%"}
+      ],
+      "adult_dosage": {
+        "standard": "1-2 drops every 4-6 hours",
+        "duration": "5-7 days"
+      },
+      "instructions": [
+        "Wash hands before and after",
+        "Do not share medications",
+        "Complete full course"
+      ]
+    },
+
+    "swimmer_ear_drops": {
+      "id": "swimmer_ear_drops",
+      "brand_names": ["Swim-Ear", "Auro-Dri"],
+      "category": "eye_ear",
+      "uses": ["Swimmer's ear prevention", "Water in ear"],
+      "forms": [
+        {"form": "drops", "strength": "Isopropyl alcohol/glycerin"}
+      ],
+      "adult_dosage": {
+        "prevention": "4-5 drops after swimming",
+        "treatment": "4-5 drops 4 times daily"
+      },
+      "contraindications": [
+        "Ear tubes",
+        "Perforated eardrum",
+        "Ear discharge"
+      ]
+    },
+
+    "multivitamin": {
+      "id": "multivitamin",
+      "brand_names": ["Various"],
+      "category": "vitamins",
+      "uses": ["Nutritional supplementation", "Vitamin deficiency prevention"],
+      "forms": [
+        {"form": "tablet", "strength": "Complete formula"}
+      ],
+      "adult_dosage": {
+        "standard": "1 tablet daily with food"
+      },
+      "notes": "Important for extended voyages with limited fresh food access"
+    },
+
+    "vitamin_c": {
+      "id": "vitamin_c",
+      "brand_names": ["Various"],
+      "category": "vitamins",
+      "uses": ["Immune support", "Scurvy prevention"],
+      "forms": [
+        {"form": "tablet", "strength": "500mg"},
+        {"form": "tablet", "strength": "1000mg"}
+      ],
+      "adult_dosage": {
+        "prevention": "500-1000mg daily",
+        "max": "2000mg daily"
+      },
+      "historical_note": "Essential for offshore sailors - scurvy was major killer historically"
+    }
+  },
+
+  "interaction_checker": {
+    "major_interactions": [
+      {
+        "drugs": ["Aspirin", "Warfarin"],
+        "severity": "major",
+        "effect": "Significantly increased bleeding risk",
+        "recommendation": "Avoid combination unless medically supervised"
+      },
+      {
+        "drugs": ["Ibuprofen", "Aspirin"],
+        "severity": "moderate",
+        "effect": "Ibuprofen may reduce aspirin's cardioprotective effect",
+        "recommendation": "If taking both, take aspirin first, wait 30 minutes"
+      },
+      {
+        "drugs": ["Diphenhydramine", "Alcohol"],
+        "severity": "moderate",
+        "effect": "Severe drowsiness and impairment",
+        "recommendation": "Avoid combination"
+      },
+      {
+        "drugs": ["Ciprofloxacin", "Antacids"],
+        "severity": "moderate",
+        "effect": "Reduced antibiotic absorption",
+        "recommendation": "Take ciprofloxacin 2 hours before or 6 hours after antacids"
+      },
+      {
+        "drugs": ["Nitroglycerin", "Sildenafil (Viagra)"],
+        "severity": "major",
+        "effect": "Dangerous drop in blood pressure",
+        "recommendation": "Do NOT combine - can be fatal"
+      },
+      {
+        "drugs": ["MAO inhibitors", "Pseudoephedrine"],
+        "severity": "major",
+        "effect": "Hypertensive crisis",
+        "recommendation": "Contraindicated"
+      }
+    ]
+  }
+}

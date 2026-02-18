@@ -1,0 +1,16 @@
+# OpenHelm Grafana Dashboard Provisioning
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+apiVersion: 1
+
+providers:
+  - name: 'OpenHelm Dashboards'
+    orgId: 1
+    folder: 'OpenHelm'
+    folderUid: 'openhelm'
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

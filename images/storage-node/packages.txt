@@ -1,0 +1,30 @@
+# OpenHelm Storage Node - Required Packages
+# NAS/File Sharing
+samba
+samba-common-bin
+nfs-kernel-server
+
+# Time-series database
+influxdb2
+influxdb2-cli
+
+# Visualization
+grafana
+
+# Backup tools
+rsync
+borgbackup
+
+# Monitoring
+prometheus-node-exporter
+
+# Python tools
+python3-pip
+python3-venv
+python3-influxdb
+
+# Utilities
+hdparm
+smartmontools
+ncdu
+iotop

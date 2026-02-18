@@ -1,0 +1,112 @@
+Reference,Quantity,Description,Manufacturer,MPN,DigiKey PN,Unit Price,Notes
+# OpenHelm Sonar/Depth Sounder HAT v1.0
+# CHIRP sonar with fishfinder capability
+# Supports: 50/200 kHz dual-frequency, CHIRP, sidescan
+# Total BOM cost: ~$95
+
+# ==================== TRANSDUCER INTERFACE ====================
+# Supports Airmar, Garmin, Furuno transducers
+# Standard 10-pin or 7-pin blue connector
+
+# Transmit Driver
+U1,1,DRV8870 Motor Driver,TI,DRV8870DDAR,296-41058-1-ND,$3.45,H-bridge for transducer
+C1,2,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,Driver bypass
+C2,1,100uF 25V,Nichicon,UWT1E101MCL1GS,493-1749-1-ND,$0.85,Bulk cap for TX pulses
+
+# Transmit Transformer
+T1,1,1:10 Pulse Transformer,Pulse,PE-65612NL,553-1028-ND,$4.50,TX voltage step-up
+# Provides ~200Vpp to transducer from 12V supply
+
+# TX Matching Network
+L1,1,100uH Inductor,Bourns,SRR1210-101M,SRR1210-101MCT-ND,$0.95,50kHz match
+L2,1,22uH Inductor,Bourns,SRR1210-220M,SRR1210-220MCT-ND,$0.85,200kHz match
+C3,2,100nF 100V,Murata,GRM21BR72A104KA01,490-8022-1-ND,$0.25,Tuning caps
+
+# ==================== RECEIVE FRONT END ====================
+
+# RX Protection (from TX pulse)
+D1,2,BAV99 Dual Diode,Nexperia,BAV99,BAV99CT-ND,$0.15,Clamp diodes
+D2,2,BAV99 Dual Diode,Nexperia,BAV99,BAV99CT-ND,$0.15,Clamp diodes
+
+# Low Noise Amplifier
+U2,1,AD8331 VGA,Analog Devices,AD8331ARQZ,AD8331ARQZ-ND,$8.95,Variable gain amp
+C4,6,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,VGA bypass
+R1,1,1K 0402,Yageo,RC0402FR-071KL,311-1.00KLRCT-ND,$0.10,Gain set
+
+# Bandpass Filter (50-250 kHz)
+L3,2,680uH Inductor,Bourns,RLB0914-681KL,RLB0914-681KLCT-ND,$0.85,BPF inductors
+C5,4,4.7nF NP0,Murata,GRM1555C1H472JA01,490-3259-1-ND,$0.12,BPF caps
+
+# Anti-alias Filter
+U3,1,MAX7401 LPF,Analog Devices,MAX7401CSA+,MAX7401CSA+-ND,$4.95,8th order elliptic
+
+# ==================== ADC ====================
+
+# High-speed ADC for sonar
+U4,1,AD9226 12-bit ADC,Analog Devices,AD9226ARSZ,AD9226ARSZ-ND,$15.50,65 MSPS ADC
+Y1,1,40MHz TCXO,Abracon,ASTXR-12-40.000MHZ-514054-T,535-14267-1-ND,$2.85,ADC clock
+C6,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,ADC bypass
+
+# ADC Reference
+U5,1,REF5025 2.5V Ref,TI,REF5025AIDR,296-17766-1-ND,$3.85,Precision reference
+C7,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,Ref bypass
+
+# ==================== FPGA FOR DSP ====================
+
+U6,1,ICE40UP5K FPGA,Lattice,ICE40UP5K-SG48I,220-2108-ND,$6.95,Matched filter/FFT
+C8,6,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,FPGA bypass
+C9,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,FPGA bulk
+
+# FPGA Flash
+U7,1,W25Q32JV Flash,Winbond,W25Q32JVSSIQ,W25Q32JVSSIQ-ND,$0.65,Config storage
+
+# ==================== MCU ====================
+
+U8,1,STM32G474RET6,STMicroelectronics,STM32G474RET6,497-STM32G474RET6-ND,$8.95,Main controller
+Y2,1,8MHz Crystal,Abracon,ABM8-8.000MHZ-B2-T,535-9088-1-ND,$0.45,MCU clock
+C10,4,100nF 0402,Samsung,CL05B104KO5NNNC,1276-1016-1-ND,$0.10,MCU bypass
+C11,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,MCU bulk
+
+# ==================== TEMPERATURE SENSOR ====================
+# For transducer temperature (if equipped)
+
+U9,1,DS18B20 Temp,Maxim,DS18B20+,DS18B20+-ND,$4.25,1-Wire temp
+R2,1,4.7K 0402,Yageo,RC0402FR-074K7L,311-4.70KLRCT-ND,$0.10,1-Wire pull-up
+
+# ==================== POWER ====================
+
+# 12V Input for TX
+F1,1,3A PTC Fuse,Littelfuse,1206L300THYR,F6634CT-ND,$0.75,Input protection
+D3,1,SS34 Schottky,ON Semi,SS34,SS34FSCT-ND,$0.35,Reverse polarity
+
+# 5V Rail
+U10,1,TPS62160 3A Buck,TI,TPS62160DSGR,296-38606-1-ND,$2.65,5V for digital
+L4,1,2.2uH Inductor,Bourns,SRN4026-2R2M,SRN4026-2R2MCT-ND,$0.45,Buck inductor
+C12,2,22uF 10V,Samsung,CL21A226MQQNNNE,1276-6455-1-ND,$0.15,Buck output
+
+# 3.3V Rail
+U11,1,AP2112K-3.3 LDO,Diodes Inc,AP2112K-3.3TRG1,AP2112K-3.3TRG1DICT-ND,$0.45,3.3V digital
+C13,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+# Analog Supply (clean)
+U12,1,LP5907-3.3 LDO,TI,LP5907MFX-3.3/NOPB,296-40357-1-ND,$0.65,Low-noise analog
+C14,2,10uF 0805,Samsung,CL21A106KAYNNNE,1276-1096-1-ND,$0.15,LDO caps
+
+# ==================== CONNECTORS ====================
+
+J1,1,10-pin Airmar,Amphenol,MS3116F10-6S,A135979-ND,$12.50,Transducer connector
+J2,1,7-pin Blue,Amphenol,MS3116F8-4S,A135977-ND,$8.50,Alternate connector
+J3,1,40-pin GPIO,Samtec,SSW-120-01-G-D,SAM1092-20-ND,$3.85,Pi HAT header
+J4,1,USB-C,GCT,USB4110-GF-A,2073-USB4110-GF-ACT-ND,$0.85,Power/debug
+
+# ==================== STATUS ====================
+
+LED1,1,Green 0603,Wurth,150060GS75000,732-4971-1-ND,$0.15,Power
+LED2,1,Blue 0603,Wurth,150060BS75000,732-4966-1-ND,$0.15,TX active
+LED3,1,Yellow 0603,Wurth,150060YS75000,732-4984-1-ND,$0.15,Fish detected
+LED4,1,Red 0603,Wurth,150060RS75000,732-4978-1-ND,$0.15,Shallow alarm
+R3,4,330R 0402,Yageo,RC0402JR-07330RL,311-330JRCT-ND,$0.10,LED current
+
+# ==================== MISC ====================
+
+H1,4,M2.5 Standoff 11mm,Wurth,970110244,732-12834-ND,$0.35,HAT mounting

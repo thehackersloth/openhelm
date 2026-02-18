@@ -1,0 +1,51 @@
+# OpenHelm DHCP and DNS Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Don't read /etc/resolv.conf or any other file
+no-resolv
+
+# Upstream DNS servers
+{% for dns in network.dns_servers %}
+server={{ dns }}
+{% endfor %}
+
+# Listen only on specified interfaces
+interface={{ wifi_interface | default('wlan0') }}
+interface=eth0
+bind-interfaces
+
+# Domain settings
+domain={{ cluster_domain }}
+local=/{{ cluster_domain }}/
+
+# DHCP configuration
+dhcp-range={{ dhcp_range_start }},{{ dhcp_range_end }},255.255.255.0,24h
+
+# Default gateway
+dhcp-option=3,{{ network.gateway }}
+
+# DNS servers to give to clients
+dhcp-option=6,{{ ansible_host }}
+
+# Domain name for clients
+dhcp-option=15,{{ cluster_domain }}
+
+# Static leases for cluster nodes
+{% for node_name, node_ip in network.nodes.items() %}
+dhcp-host=openhelm-{{ node_name }},{{ node_ip }}
+{% endfor %}
+
+# Enable DHCP lease logging
+log-dhcp
+
+# DNS cache size
+cache-size=1000
+
+# Don't forward plain names (without domain)
+domain-needed
+
+# Never forward addresses in non-routed address spaces
+bogus-priv
+
+# Load additional configuration
+conf-dir=/etc/dnsmasq.d/,*.conf

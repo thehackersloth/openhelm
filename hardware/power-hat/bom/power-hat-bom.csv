@@ -1,0 +1,51 @@
+Reference,Quantity,Value,Footprint,Description,DigiKey_PN,Manufacturer,MPN,Unit_Price,Notes
+"Main Power Input",,,,,,,,
+J1,1,"Anderson PP45","Anderson_PP45","45A Power Connector","WM3900-ND","Anderson","1327G6",5.85,"High-current DC input 12-32V"
+F1,1,"30A ATO Fuse Holder","Littelfuse_ATO","Inline fuse holder","F2692-ND","Littelfuse","142.6185.5302",4.25,"Standard automotive ATO fuse"
+F1_SPARE,3,"30A ATO Fuse","ATO","Spare fuses","F4253-ND","Littelfuse","0287030.PXCN",0.45,"CARRY SPARES!"
+D1,1,"TVS 40V 3kW","DO-214AB","Load dump protection","1.5KE39CAHE3/54GICT-ND","Vishay","1.5KE39CA-E3/54",1.15,"Protects from alternator load dump"
+D2,1,"Schottky 60V 10A","TO-220","Reverse polarity","MBR1060CT-E3/45GICT-ND","Vishay","MBR1060CT-E3/45GI",1.85,"Heavy-duty reverse protection"
+L1,1,"Common Mode Choke 10A","Würth_WE-CMB","EMI filtering","732-11432-1-ND","Würth","744272102",3.45,"Filters engine noise"
+C1,1,"1000uF 50V","Panasonic_EEU","Bulk input cap","P15428-ND","Panasonic","EEU-FC1H102",2.15,"Input energy storage"
+C2,1,"100uF 50V","EEE-FK1H101P","Secondary bulk","P19578CT-ND","Panasonic","EEE-FK1H101P",0.89,"Additional filtering"
+"Power Distribution (4 Outputs)",,,,,,,,
+Q1-Q4,4,"Si4435DDY","SO-8","P-ch High-side Switch","SI4435DDY-T1-GE3CT-ND","Vishay","SI4435DDY-T1-GE3",1.25,"Low Rds-on power switches"
+U1,1,"TPS2HB16-Q1","HTSSOP-16","Smart Power Switch","296-TPS2HB16AQPWPRQ1CT-ND","TI","TPS2HB16AQPWPRQ1",4.50,"Current sensing, fault protection"
+R1-R4,4,"10m ohm 1W","2512","Current sense","CSNL2512FT10L0CT-ND","Stackpole","CSNL2512FT10L0",0.45,"High-side current sensing"
+U2-U5,4,"INA219","MSOP-8","Power monitors","INA219AIDGKR-ND","Texas Instruments","INA219AIDGKR",2.85,"Per-channel V/I monitoring"
+J2-J5,4,"Terminal Block 2-pos","TE_1-282834-2","Power outputs","A98333-ND","TE Connectivity","282834-2",1.52,"Output connectors"
+"5V 5A Output",,,,,,,,
+U6,1,"LM2596S-5.0","TO-263","5V 3A Buck","LM2596S-5.0/NOPB-ND","Texas Instruments","LM2596S-5.0/NOPB",2.95,"Fixed 5V output for Pi cluster"
+L2,1,"33uH 5A","Bourns SRN8040","Buck inductor","SRN8040-330MCT-ND","Bourns","SRN8040-330M",1.15,"Power inductor"
+D3,1,"Schottky 40V 5A","DO-214AB","Catch diode","SS54-E3/57TGICT-ND","Vishay","SS54-E3/57T",0.65,"Buck converter diode"
+C3,1,"680uF 10V","Panasonic_EEE","Output cap","P15110CT-ND","Panasonic","EEE-FK1A681P",0.75,"Low ESR output cap"
+C4,1,"100uF 10V","0805 X5R","Output ceramic","1276-6771-1-ND","Samsung","CL21A107MQCLNNC",0.35,"Additional filtering"
+"ATtiny85 Watchdog MCU",,,,,,,,
+U7,1,"ATtiny85-20SU","SOIC-8","Watchdog MCU","ATTINY85-20SU-ND","Microchip","ATTINY85-20SU",1.45,"Independent power watchdog"
+Y2,1,"8MHz Ceramic","CSTCE8M","MCU Clock","490-1195-1-ND","Murata","CSTCE8M00G55-R0",0.55,"Ceramic resonator"
+C5-C6,2,"100nF 10V","0402","MCU bypass","490-16433-1-ND","Murata","GRM155R71H104KE14J",0.02,"Decoupling"
+R5,1,"10k","0402","Reset pullup","RMCF0402FT10K0CT-ND","Stackpole","RMCF0402FT10K0",0.02,"Reset pullup"
+J6,1,"6-pin ISP","2x3 Header","Programming","S2011EC-03-ND","Sullins","GRPB032VWVN-RC",0.45,"ICSP programming header"
+"Watchdog/Heartbeat",,,,,,,,
+Q5,1,"2N7002","SOT-23","Reset driver","2N7002K-T1-GE3CT-ND","Vishay","2N7002K-T1-GE3",0.18,"Pi reset control"
+R6,1,"470 ohm","0402","Gate resistor","RMCF0402FT470RCT-ND","Stackpole","RMCF0402FT470R",0.02,"Gate current limit"
+SW2,1,"Tactile SPST","6mm","Manual Reset","450-1650-ND","TE Connectivity","1825910-6",0.15,"Manual Pi reset button"
+"Battery Monitoring (External)",,,,,,,,
+J7,1,"JST-XH 4-pin","JST_XH_B4B","Battery sense","455-2249-ND","JST","B4B-XH-A",0.20,"Connect to battery bank"
+U8,1,"INA226","MSOP-10","Hi-precision monitor","INA226AIDGSR-ND","Texas Instruments","INA226AIDGSR",3.75,"16-bit battery monitoring"
+R7,1,"1m ohm 3W","2512","Battery shunt","WSLP25121L000FEB18CT-ND","Vishay","WSLP25121L000FEB18",2.50,"External high-current shunt"
+"Real-Time Clock",,,,,,,,
+U9,1,"DS3231S","SOIC-16","Precision RTC","DS3231S#-ND","Analog Devices","DS3231S#",8.50,"Battery-backed RTC for watchdog"
+BT1,1,"CR1220","Battery holder","RTC Backup","BK-885-ND","Memory Protection","BK-885",0.85,"RTC battery holder"
+BT1_SPARE,2,"CR1220","Coin cell","Spare batteries","P189-ND","Panasonic","CR1220",0.65,"CARRY SPARES!"
+Y3,1,"32.768kHz","TC26H","RTC crystal","887-2665-1-ND","Abracon","ABS07-32.768KHZ-6-T",0.35,"Built-in for DS3231"
+"I2C Interface",,,,,,,,
+R8-R9,2,"4.7k","0402","I2C Pullups","RMCF0402FT4K70CT-ND","Stackpole","RMCF0402FT4K70",0.02,"I2C bus pullups"
+J8,1,"2x20 Header","Raspberry Pi GPIO","Pi Connection","S7123-ND","Sullins","PPTC202LFBN-RC",2.25,"Raspberry Pi GPIO header"
+"Status & Alarms",,,,,,,,
+LED1-LED3,3,"LED 0805 Multi","0805","RGB Status","160-1752-1-ND","Lite-On","LTST-C19FD1WT",0.45,"Power status indicators"
+BZ1,1,"Buzzer 5V","12mm","Alarm buzzer","102-1499-ND","TDK","PS1240P02BT",1.25,"Low voltage alarm"
+"Mechanical",,,,,,,,
+H1-H4,4,"M2.5 Standoff 11mm","HEX F-F","Pi Mounting","732-12932-ND","Würth","9774110360R",0.35,"Stackable standoffs"
+HS1,1,"Heatsink TO-263","Fischer SK570","Buck heatsink","HS316-ND","Aavid","574802B03950G",1.85,"Keep buck cool"
+PCB,1,"4-layer 65x56mm","HAT Form Factor","FR4 2oz ENIG","--","PCBWay/JLCPCB","Custom",6.00,"Heavy copper for power traces"

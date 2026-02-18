@@ -1,0 +1,149 @@
+---
+# Navigation Stack - Pinned to nav-pi node
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: signalk
+  namespace: openhelm
+  labels:
+    app: signalk
+    openhelm.io/component: navigation
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: signalk
+  template:
+    metadata:
+      labels:
+        app: signalk
+    spec:
+      nodeSelector:
+        openhelm.io/role: navigation
+      hostNetwork: true  # Access NMEA serial ports
+      containers:
+        - name: signalk
+          image: signalk/signalk-server:latest
+          ports:
+            - containerPort: 3000
+              name: http
+          volumeMounts:
+            - name: config
+              mountPath: /home/node/.signalk
+            - name: serial
+              mountPath: /dev/ttyUSB0
+            - name: serial-ais
+              mountPath: /dev/ttyUSB1
+          securityContext:
+            privileged: true
+          env:
+            - name: ADMINUSER
+              value: "admin"
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: signalk-config
+        - name: serial
+          hostPath:
+            path: /dev/ttyUSB0
+            type: CharDevice
+        - name: serial-ais
+          hostPath:
+            path: /dev/ttyUSB1
+            type: CharDevice
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: signalk-config
+  namespace: openhelm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: signalk
+  namespace: openhelm
+spec:
+  selector:
+    app: signalk
+  ports:
+    - port: 3000
+      targetPort: 3000
+---
+# OpenCPN Chart Plotter
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opencpn
+  namespace: openhelm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opencpn
+  template:
+    metadata:
+      labels:
+        app: opencpn
+    spec:
+      nodeSelector:
+        openhelm.io/role: navigation
+      containers:
+        - name: opencpn
+          image: openhelm/opencpn-headless:latest
+          ports:
+            - containerPort: 8080
+              name: web
+          volumeMounts:
+            - name: charts
+              mountPath: /charts
+              readOnly: true
+            - name: config
+              mountPath: /root/.opencpn
+          env:
+            - name: SIGNALK_URL
+              value: "http://signalk:3000"
+      volumes:
+        - name: charts
+          persistentVolumeClaim:
+            claimName: nas-charts
+        - name: config
+          persistentVolumeClaim:
+            claimName: opencpn-config
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nas-charts
+  namespace: openhelm
+spec:
+  accessModes:
+    - ReadOnlyMany
+  storageClassName: nas-storage
+  resources:
+    requests:
+      storage: 100Gi
+  selector:
+    matchLabels:
+      type: nas
+      content: charts
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: opencpn-config
+  namespace: openhelm
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 500Mi

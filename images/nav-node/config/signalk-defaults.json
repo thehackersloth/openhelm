@@ -1,0 +1,194 @@
+{
+  "vessel": {
+    "name": "OpenHelm",
+    "uuid": "urn:mrn:signalk:uuid:00000000-0000-0000-0000-000000000000",
+    "mmsi": "",
+    "callsign": "",
+    "registration": "",
+    "design": {
+      "length": {
+        "value": 10.0,
+        "units": "m"
+      },
+      "beam": {
+        "value": 3.5,
+        "units": "m"
+      },
+      "draft": {
+        "value": 1.5,
+        "units": "m"
+      },
+      "aisShipType": "Sailing"
+    }
+  },
+  "interfaces": {
+    "admin-ui": {
+      "enabled": true,
+      "allowNewUserRegistration": true,
+      "readOnlyAdmin": false
+    }
+  },
+  "ssl": false,
+  "port": 3000,
+  "security": {
+    "strategy": "./tokensecurity",
+    "allow_readonly": true,
+    "secretKey": ""
+  },
+  "pruneContextsMinutes": 60,
+  "loggingDirectory": "/var/lib/signalk/logs",
+  "pipedProviders": [
+    {
+      "id": "gpsd-provider",
+      "enabled": true,
+      "pipeElements": [
+        {
+          "type": "providers/gpsd",
+          "options": {
+            "hostname": "localhost",
+            "port": 2947
+          }
+        },
+        {
+          "type": "providers/nmea0183-signalk"
+        }
+      ]
+    },
+    {
+      "id": "serial-nmea0183",
+      "enabled": false,
+      "pipeElements": [
+        {
+          "type": "providers/serialport",
+          "options": {
+            "device": "/dev/ttyUSB0",
+            "baudrate": 4800,
+            "toStdout": "nmea0183"
+          }
+        },
+        {
+          "type": "providers/nmea0183-signalk"
+        }
+      ]
+    },
+    {
+      "id": "canbus-nmea2000",
+      "enabled": false,
+      "pipeElements": [
+        {
+          "type": "providers/canbus",
+          "options": {
+            "canDevice": "can0"
+          }
+        },
+        {
+          "type": "providers/n2k-signalk"
+        }
+      ]
+    },
+    {
+      "id": "tcp-nmea0183",
+      "enabled": false,
+      "pipeElements": [
+        {
+          "type": "providers/tcp",
+          "options": {
+            "host": "192.168.1.1",
+            "port": 10110
+          }
+        },
+        {
+          "type": "providers/nmea0183-signalk"
+        }
+      ]
+    },
+    {
+      "id": "udp-nmea0183",
+      "enabled": false,
+      "pipeElements": [
+        {
+          "type": "providers/udp",
+          "options": {
+            "port": 10110
+          }
+        },
+        {
+          "type": "providers/nmea0183-signalk"
+        }
+      ]
+    },
+    {
+      "id": "pypilot-provider",
+      "enabled": false,
+      "pipeElements": [
+        {
+          "type": "providers/tcp",
+          "options": {
+            "host": "localhost",
+            "port": 23322
+          }
+        },
+        {
+          "type": "providers/pypilot"
+        }
+      ]
+    }
+  ],
+  "mdns": {
+    "enabled": true
+  },
+  "plugins": {
+    "signalk-autopilot": {
+      "enabled": true,
+      "configuration": {
+        "autoSelectSource": true
+      }
+    },
+    "signalk-anchoralarm-plugin": {
+      "enabled": true,
+      "configuration": {
+        "defaultRadius": 50
+      }
+    },
+    "signalk-derived-data": {
+      "enabled": true,
+      "configuration": {
+        "calculate": [
+          "navigation.speedOverGroundTrue",
+          "navigation.courseOverGroundTrue",
+          "navigation.headingTrue",
+          "environment.wind.speedTrue",
+          "environment.wind.directionTrue"
+        ]
+      }
+    },
+    "sk-to-nmea0183": {
+      "enabled": true,
+      "configuration": {
+        "sentences": [
+          "RMC",
+          "GGA",
+          "GLL",
+          "VTG",
+          "HDG",
+          "HDT",
+          "MWV",
+          "DPT",
+          "DBT"
+        ]
+      }
+    }
+  },
+  "defaults": {
+    "vessels": {
+      "self": {
+        "sensors": {
+          "gps": {
+            "fromBow": 0,
+            "fromCenter": 0
+          }
+        }
+      }
+    }
+  }
+}

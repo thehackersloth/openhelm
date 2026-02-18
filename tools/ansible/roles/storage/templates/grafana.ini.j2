@@ -1,0 +1,55 @@
+# OpenHelm Grafana Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+[server]
+protocol = http
+http_addr = 0.0.0.0
+http_port = {{ grafana_port | default(3001) }}
+domain = grafana.{{ cluster_domain }}
+root_url = %(protocol)s://%(domain)s:%(http_port)s/
+
+[database]
+type = sqlite3
+path = /var/lib/grafana/grafana.db
+
+[session]
+provider = file
+provider_config = sessions
+
+[analytics]
+reporting_enabled = false
+check_for_updates = false
+
+[security]
+admin_user = admin
+admin_password = {{ grafana_admin_password | default('openhelm') }}
+allow_embedding = true
+disable_gravatar = true
+
+[users]
+allow_sign_up = false
+allow_org_create = false
+auto_assign_org = true
+auto_assign_org_role = Viewer
+
+[auth.anonymous]
+enabled = true
+org_name = OpenHelm
+org_role = Viewer
+
+[dashboards]
+versions_to_keep = 5
+min_refresh_interval = 5s
+
+[paths]
+data = /var/lib/grafana
+logs = /var/log/grafana
+plugins = /var/lib/grafana/plugins
+provisioning = /etc/grafana/provisioning
+
+[log]
+mode = console file
+level = info
+
+[log.file]
+max_days = 7

@@ -1,0 +1,20 @@
+# PyPilot Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+# Autopilot settings
+ap.enabled = true
+ap.mode = compass
+
+# Servo settings
+servo.port = /dev/ttyUSB1
+servo.baudrate = 38400
+
+# IMU settings
+imu.rate = 20
+
+# Web interface
+webcontrol.port = {{ pypilot_port | default(8000) }}
+
+# Signal K integration
+signalk.host = localhost
+signalk.port = {{ signalk_port | default(3000) }}

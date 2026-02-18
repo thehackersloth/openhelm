@@ -1,0 +1,156 @@
+---
+# Media Server (Jellyfin) - Pinned to storage-pi node
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jellyfin
+  namespace: openhelm-media
+  labels:
+    app: jellyfin
+    openhelm.io/component: media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jellyfin
+  template:
+    metadata:
+      labels:
+        app: jellyfin
+    spec:
+      # Pin to storage node with NAS
+      nodeSelector:
+        openhelm.io/role: storage
+      containers:
+        - name: jellyfin
+          image: jellyfin/jellyfin:latest
+          ports:
+            - containerPort: 8096
+              name: http
+          env:
+            - name: JELLYFIN_PublishedServerUrl
+              value: "http://media.openhelm.local"
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: media
+              mountPath: /media
+              readOnly: true
+            - name: transcodes
+              mountPath: /transcodes
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: jellyfin-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: nas-media
+        - name: transcodes
+          emptyDir:
+            sizeLimit: 10Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jellyfin-config
+  namespace: openhelm-media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nas-media
+  namespace: openhelm-media
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: nas-storage
+  resources:
+    requests:
+      storage: 500Gi
+  selector:
+    matchLabels:
+      type: nas
+      content: media
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jellyfin
+  namespace: openhelm-media
+spec:
+  selector:
+    app: jellyfin
+  ports:
+    - port: 8096
+      targetPort: 8096
+  type: ClusterIP
+---
+# Syncthing for media sync when on free WiFi
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: syncthing
+  namespace: openhelm-media
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: syncthing
+  template:
+    metadata:
+      labels:
+        app: syncthing
+    spec:
+      nodeSelector:
+        openhelm.io/role: storage
+      containers:
+        - name: syncthing
+          image: syncthing/syncthing:latest
+          ports:
+            - containerPort: 8384
+              name: gui
+            - containerPort: 22000
+              name: sync
+          volumeMounts:
+            - name: config
+              mountPath: /var/syncthing/config
+            - name: media
+              mountPath: /media
+          env:
+            # Only sync when on unmetered connection
+            - name: STGUIADDRESS
+              value: "0.0.0.0:8384"
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: syncthing-config
+        - name: media
+          persistentVolumeClaim:
+            claimName: nas-media
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: syncthing-config
+  namespace: openhelm-media
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 100Mi

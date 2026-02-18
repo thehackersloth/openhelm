@@ -1,0 +1,46 @@
+# OpenHelm InfluxDB Configuration
+# Managed by Ansible - DO NOT EDIT MANUALLY
+
+reporting-disabled = true
+
+[meta]
+  dir = "/var/lib/influxdb/meta"
+
+[data]
+  dir = "/var/lib/influxdb/data"
+  wal-dir = "/var/lib/influxdb/wal"
+
+  # Raspberry Pi optimizations
+  cache-max-memory-size = "256m"
+  cache-snapshot-memory-size = "25m"
+  cache-snapshot-write-cold-duration = "10m"
+  compact-full-write-cold-duration = "4h"
+  max-concurrent-compactions = 1
+
+[coordinator]
+  write-timeout = "30s"
+  max-concurrent-queries = 10
+
+[retention]
+  enabled = true
+  check-interval = "30m"
+
+[http]
+  enabled = true
+  bind-address = ":{{ influxdb.port }}"
+  auth-enabled = false
+  log-enabled = true
+  write-tracing = false
+  pprof-enabled = false
+  https-enabled = false
+
+[logging]
+  format = "auto"
+  level = "info"
+
+[subscriber]
+  enabled = true
+
+[continuous_queries]
+  enabled = true
+  run-interval = "1s"
