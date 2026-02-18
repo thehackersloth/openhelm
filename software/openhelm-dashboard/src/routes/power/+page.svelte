@@ -36,33 +36,11 @@
 		unit: string;
 	}
 
-	let batteries: Battery[] = [
-		{ id: 'house', name: 'House Bank', voltage: 12.8, capacity: 85, current: -5.2, temperature: 24, state: 'discharging' },
-		{ id: 'start', name: 'Start Battery', voltage: 12.9, capacity: 100, current: 0, temperature: 22, state: 'idle' }
-	];
-
-	let solar: SolarPanel[] = [
-		{ id: 'panel1', name: 'Port Panel', watts: 85, voltage: 18.2, current: 4.7 },
-		{ id: 'panel2', name: 'Stbd Panel', watts: 78, voltage: 17.9, current: 4.4 }
-	];
-
-	let loads: Load[] = [
-		{ id: 'nav', name: 'Navigation', watts: 25, enabled: true, priority: 'critical' },
-		{ id: 'autopilot', name: 'Autopilot', watts: 35, enabled: true, priority: 'critical' },
-		{ id: 'radar', name: 'Radar', watts: 28, enabled: false, priority: 'normal' },
-		{ id: 'fridge', name: 'Refrigerator', watts: 45, enabled: true, priority: 'normal' },
-		{ id: 'lights', name: 'Cabin Lights', watts: 12, enabled: true, priority: 'low' },
-		{ id: 'watermaker', name: 'Watermaker', watts: 180, enabled: false, priority: 'low' }
-	];
-
-	let tanks: Tank[] = [
-		{ id: 'water_port', name: 'Water Port', type: 'water', level: 75, capacity: 200, unit: 'L' },
-		{ id: 'water_stbd', name: 'Water Stbd', type: 'water', level: 82, capacity: 200, unit: 'L' },
-		{ id: 'fuel_main', name: 'Fuel Main', type: 'fuel', level: 58, capacity: 400, unit: 'L' },
-		{ id: 'fuel_day', name: 'Fuel Day', type: 'fuel', level: 90, capacity: 50, unit: 'L' },
-		{ id: 'holding', name: 'Holding', type: 'holding', level: 35, capacity: 100, unit: 'L' },
-		{ id: 'lpg', name: 'LPG', type: 'lpg', level: 60, capacity: 10, unit: 'kg' }
-	];
+	// Data populated from WebSocket - starts empty until real data arrives
+	let batteries: Battery[] = [];
+	let solar: SolarPanel[] = [];
+	let loads: Load[] = [];
+	let tanks: Tank[] = [];
 
 	let ws: WebSocket | null = null;
 

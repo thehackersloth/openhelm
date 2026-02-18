@@ -1,98 +1,43 @@
 <script>
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 
-	let nodes = [
-		{
-			id: 'nav-node',
-			name: 'Nav Node',
-			description: 'Navigation computer running OpenCPN, Signal K',
-			status: 'online',
-			ip: '192.168.1.10',
-			uptime: '5d 12h 34m',
-			cpu: 23,
-			memory: 45,
-			disk: 32,
-			temp: 52,
-			services: [
-				{ name: 'Signal K', status: 'running', port: 3000 },
-				{ name: 'OpenCPN', status: 'running', port: 8080 },
-				{ name: 'GPSD', status: 'running', port: 2947 },
-				{ name: 'PyPilot', status: 'running', port: 8000 }
-			]
-		},
-		{
-			id: 'net-node',
-			name: 'Net Node',
-			description: 'Network router, WiFi AP, cellular gateway',
-			status: 'online',
-			ip: '192.168.1.1',
-			uptime: '12d 8h 15m',
-			cpu: 12,
-			memory: 28,
-			disk: 15,
-			temp: 45,
-			services: [
-				{ name: 'DHCP Server', status: 'running', port: null },
-				{ name: 'DNS', status: 'running', port: 53 },
-				{ name: 'Tailscale', status: 'running', port: null },
-				{ name: 'WiFi AP', status: 'running', port: null }
-			]
-		},
-		{
-			id: 'nas-node',
-			name: 'NAS Node',
-			description: 'Network storage, media server, backups',
-			status: 'online',
-			ip: '192.168.1.20',
-			uptime: '30d 2h 45m',
-			cpu: 8,
-			memory: 62,
-			disk: 78,
-			temp: 38,
-			services: [
-				{ name: 'Samba', status: 'running', port: 445 },
-				{ name: 'Syncthing', status: 'running', port: 8384 },
-				{ name: 'Jellyfin', status: 'running', port: 8096 },
-				{ name: 'Backup', status: 'running', port: null }
-			]
-		},
-		{
-			id: 'ai-node',
-			name: 'AI Node',
-			description: 'Computer vision, object detection, analytics',
-			status: 'warning',
-			ip: '192.168.1.30',
-			uptime: '2d 6h 12m',
-			cpu: 85,
-			memory: 72,
-			disk: 45,
-			temp: 68,
-			services: [
-				{ name: 'Object Detection', status: 'running', port: 5000 },
-				{ name: 'Camera Processor', status: 'running', port: 5001 },
-				{ name: 'ML Inference', status: 'warning', port: 5002 },
-				{ name: 'Analytics', status: 'stopped', port: 5003 }
-			]
-		}
-	];
+	// Node data populated from WebSocket - starts empty until real data arrives
+	let nodes = [];
 
 	let selectedNode = null;
-	let mqttStatus = 'connected';
-	let signalkStatus = 'connected';
+	let mqttStatus = 'disconnected';
+	let signalkStatus = 'disconnected';
+	let ws = null;
 
-	// Simulate metric updates
 	onMount(() => {
-		const interval = setInterval(() => {
-			nodes = nodes.map(node => ({
-				...node,
-				cpu: Math.max(0, Math.min(100, node.cpu + (Math.random() - 0.5) * 10)),
-				memory: Math.max(0, Math.min(100, node.memory + (Math.random() - 0.5) * 5)),
-				temp: Math.max(30, Math.min(80, node.temp + (Math.random() - 0.5) * 2))
-			}));
-		}, 3000);
-
-		return () => clearInterval(interval);
+		connectWebSocket();
 	});
+
+	onDestroy(() => {
+		ws?.close();
+	});
+
+	function connectWebSocket() {
+		try {
+			ws = new WebSocket(`ws://${window.location.host}/api/system`);
+			ws.onopen = () => {
+				// Connection status will be updated from server
+			};
+			ws.onmessage = (e) => {
+				const data = JSON.parse(e.data);
+				if (data.nodes) nodes = data.nodes;
+				if (data.mqtt) mqttStatus = data.mqtt;
+				if (data.signalk) signalkStatus = data.signalk;
+			};
+			ws.onclose = () => {
+				mqttStatus = 'disconnected';
+				signalkStatus = 'disconnected';
+				setTimeout(connectWebSocket, 5000);
+			};
+		} catch (e) {
+			console.error('WebSocket error:', e);
+		}
+	}
 
 	function selectNode(node) {
 		selectedNode = selectedNode?.id === node.id ? null : node;

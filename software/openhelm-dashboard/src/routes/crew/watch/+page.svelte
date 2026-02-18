@@ -23,12 +23,8 @@
 		periods: WatchPeriod[];
 	}
 
-	let crew: CrewMember[] = [
-		{ id: '1', name: 'Sarah', role: 'captain', color: '#ff6b6b' },
-		{ id: '2', name: 'Mike', role: 'mate', color: '#4ecdc4' },
-		{ id: '3', name: 'Alex', role: 'crew', color: '#ffe66d' },
-		{ id: '4', name: 'Jamie', role: 'crew', color: '#95e1d3' }
-	];
+	// Crew data populated from WebSocket - starts empty until real data arrives
+	let crew: CrewMember[] = [];
 
 	let schedules: WatchSchedule[] = [
 		{

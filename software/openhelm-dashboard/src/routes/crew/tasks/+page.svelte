@@ -19,75 +19,9 @@
 		name: string;
 	}
 
-	let tasks: Task[] = [
-		{
-			id: '1',
-			title: 'Check engine oil level',
-			description: 'Weekly engine maintenance check',
-			assignee: 'Mike',
-			priority: 'normal',
-			status: 'pending',
-			dueDate: new Date(Date.now() + 86400000),
-			category: 'maintenance',
-			createdAt: new Date(Date.now() - 172800000),
-			completedAt: null
-		},
-		{
-			id: '2',
-			title: 'Inspect standing rigging',
-			description: 'Check all shrouds, stays, and turnbuckles for wear',
-			assignee: 'Sarah',
-			priority: 'high',
-			status: 'in_progress',
-			dueDate: new Date(Date.now() + 172800000),
-			category: 'safety',
-			createdAt: new Date(Date.now() - 259200000),
-			completedAt: null
-		},
-		{
-			id: '3',
-			title: 'Update charts for next passage',
-			description: 'Download latest charts for Bermuda approach',
-			assignee: null,
-			priority: 'normal',
-			status: 'pending',
-			dueDate: new Date(Date.now() + 604800000),
-			category: 'navigation',
-			createdAt: new Date(Date.now() - 86400000),
-			completedAt: null
-		},
-		{
-			id: '4',
-			title: 'Provision fresh vegetables',
-			description: 'Buy produce for next 2-week passage',
-			assignee: 'Alex',
-			priority: 'normal',
-			status: 'completed',
-			dueDate: new Date(Date.now() - 86400000),
-			category: 'provisioning',
-			createdAt: new Date(Date.now() - 432000000),
-			completedAt: new Date(Date.now() - 86400000)
-		},
-		{
-			id: '5',
-			title: 'Check fire extinguishers',
-			description: 'Verify all extinguishers are charged and accessible',
-			assignee: 'Jamie',
-			priority: 'critical',
-			status: 'pending',
-			dueDate: new Date(Date.now() + 43200000),
-			category: 'safety',
-			createdAt: new Date(Date.now() - 604800000),
-			completedAt: null
-		}
-	];
-
-	let crew: CrewMember[] = [
-		{ id: '1', name: 'Sarah' },
-		{ id: '2', name: 'Mike' },
-		{ id: '3', name: 'Alex' },
-		{ id: '4', name: 'Jamie' }
-	];
+	// Task and crew data populated from WebSocket - starts empty until real data arrives
+	let tasks: Task[] = [];
+	let crew: CrewMember[] = [];
 
 	let newTask = {
 		title: '',

@@ -1,54 +1,37 @@
 <script>
-	import { onMount, onDestroy } from 'svelte';
+	import { onDestroy } from 'svelte';
 	import Map from '$lib/components/Map.svelte';
+	import { position as positionStore, speed as speedStore, heading as headingStore, aisTargets as aisTargetsStore } from '$lib/stores/signalk.js';
 
-	let position = { lat: 37.8199, lon: -122.4783 };
-	let heading = 245;
-	let speed = 6.2;
 	let trackPoints = [];
 	let showTrack = true;
 	let showAIS = true;
 	let mapComponent;
 
-	// Simulated AIS targets
-	let aisTargets = [
-		{ mmsi: '123456789', name: 'CARGO VESSEL', lat: 37.825, lon: -122.465, cog: 180, sog: 12.5 },
-		{ mmsi: '987654321', name: 'TANKER ONE', lat: 37.810, lon: -122.490, cog: 45, sog: 8.2 },
-		{ mmsi: '456789123', name: 'FISHING BOAT', lat: 37.830, lon: -122.495, cog: 270, sog: 4.1 }
-	];
+	// Reactive values from Signal K stores
+	$: currentPosition = { lat: $positionStore.lat ?? 0, lon: $positionStore.lon ?? 0 };
+	$: currentHeading = $headingStore.cog ?? 0;
+	$: currentSpeed = $speedStore.sog ?? 0;
+	$: hasPosition = $positionStore.lat !== null && $positionStore.lon !== null;
 
-	// Simulate position updates and track recording
-	onMount(() => {
-		const interval = setInterval(() => {
-			// Update position slightly
-			const deltaLat = (Math.random() - 0.5) * 0.0001;
-			const deltaLon = (Math.random() - 0.5) * 0.0001;
-			position = {
-				lat: position.lat + deltaLat,
-				lon: position.lon + deltaLon
-			};
+	// Convert AIS targets from store Map to array format for Map component
+	$: aisTargetsArray = Array.from($aisTargetsStore.values()).map(t => ({
+		mmsi: t.mmsi,
+		name: t.name || `MMSI ${t.mmsi}`,
+		lat: t.lat,
+		lon: t.lon,
+		cog: t.cog ?? 0,
+		sog: t.sog ?? 0
+	}));
 
-			// Record track point
-			trackPoints = [...trackPoints.slice(-500), { ...position, time: Date.now() }];
-
-			// Update heading slightly
-			heading = (heading + (Math.random() - 0.5) * 2 + 360) % 360;
-			speed = Math.max(0, speed + (Math.random() - 0.5) * 0.2);
-
-			// Move AIS targets
-			aisTargets = aisTargets.map(t => ({
-				...t,
-				lat: t.lat + (Math.cos(t.cog * Math.PI / 180) * t.sog * 0.00001),
-				lon: t.lon + (Math.sin(t.cog * Math.PI / 180) * t.sog * 0.00001)
-			}));
-		}, 2000);
-
-		return () => clearInterval(interval);
-	});
+	// Record track points when position updates
+	$: if (hasPosition && currentPosition.lat !== 0) {
+		trackPoints = [...trackPoints.slice(-500), { ...currentPosition, time: Date.now() }];
+	}
 
 	function centerOnBoat() {
-		if (mapComponent) {
-			mapComponent.centerOn(position.lat, position.lon);
+		if (mapComponent && hasPosition) {
+			mapComponent.centerOn(currentPosition.lat, currentPosition.lon);
 		}
 	}
 
@@ -98,10 +81,10 @@
 	<div class="map-container">
 		<Map
 			bind:this={mapComponent}
-			{position}
-			{heading}
+			position={currentPosition}
+			heading={currentHeading}
 			{trackPoints}
-			{aisTargets}
+			aisTargets={aisTargetsArray}
 			{showTrack}
 			{showAIS}
 		/>
@@ -111,16 +94,16 @@
 		<div class="info-item">
 			<span class="info-label">Position</span>
 			<span class="info-value">
-				{position.lat.toFixed(5)}N, {Math.abs(position.lon).toFixed(5)}W
+				{hasPosition ? `${currentPosition.lat.toFixed(5)}N, ${Math.abs(currentPosition.lon).toFixed(5)}W` : 'No GPS fix'}
 			</span>
 		</div>
 		<div class="info-item">
 			<span class="info-label">SOG</span>
-			<span class="info-value">{speed.toFixed(1)} kts</span>
+			<span class="info-value">{currentSpeed.toFixed(1)} kts</span>
 		</div>
 		<div class="info-item">
 			<span class="info-label">COG</span>
-			<span class="info-value">{heading.toFixed(0)}°</span>
+			<span class="info-value">{currentHeading.toFixed(0)}°</span>
 		</div>
 		<div class="info-item">
 			<span class="info-label">Track</span>
@@ -131,11 +114,11 @@
 		</div>
 	</div>
 
-	{#if showAIS && aisTargets.length > 0}
+	{#if showAIS && aisTargetsArray.length > 0}
 		<div class="ais-panel">
-			<h3 class="panel-title">AIS Targets ({aisTargets.length})</h3>
+			<h3 class="panel-title">AIS Targets ({aisTargetsArray.length})</h3>
 			<div class="ais-list">
-				{#each aisTargets as target}
+				{#each aisTargetsArray as target}
 					<div class="ais-item">
 						<div class="ais-name">{target.name}</div>
 						<div class="ais-details">

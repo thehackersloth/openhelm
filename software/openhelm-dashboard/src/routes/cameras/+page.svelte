@@ -1,16 +1,34 @@
 <script>
 	import { onMount, onDestroy } from 'svelte';
 
-	let cameras = [
-		{ id: 'bow', name: 'Bow Camera', url: '/placeholder-camera.jpg', status: 'online', recording: false },
-		{ id: 'stern', name: 'Stern Camera', url: '/placeholder-camera.jpg', status: 'online', recording: true },
-		{ id: 'mast', name: 'Mast Camera', url: '/placeholder-camera.jpg', status: 'offline', recording: false },
-		{ id: 'engine', name: 'Engine Room', url: '/placeholder-camera.jpg', status: 'online', recording: false }
-	];
+	// Camera data populated from WebSocket - starts empty until real data arrives
+	let cameras = [];
+	let ws = null;
 
 	let selectedCamera = null;
 	let fullscreen = false;
 	let gridSize = '2x2'; // 2x2, 3x3, 1x1
+
+	onMount(() => {
+		connectWebSocket();
+	});
+
+	onDestroy(() => {
+		ws?.close();
+	});
+
+	function connectWebSocket() {
+		try {
+			ws = new WebSocket(`ws://${window.location.host}/api/cameras`);
+			ws.onmessage = (e) => {
+				const data = JSON.parse(e.data);
+				if (data.cameras) cameras = data.cameras;
+			};
+			ws.onclose = () => setTimeout(connectWebSocket, 5000);
+		} catch (e) {
+			console.error('WebSocket error:', e);
+		}
+	}
 
 	function selectCamera(camera) {
 		selectedCamera = camera;

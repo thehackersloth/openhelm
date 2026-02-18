@@ -30,38 +30,10 @@
 		hours: number;
 	}
 
-	let routes: Route[] = [
-		{
-			id: '1',
-			name: 'Direct Route',
-			departure: { lat: 41.5, lon: -70.9, name: 'Vineyard Haven' },
-			destination: { lat: 47.6, lon: -52.7, name: 'St. Johns' },
-			departureTime: new Date(Date.now() + 3600000),
-			arrivalTime: new Date(Date.now() + 432000000),
-			distance: 892,
-			points: [],
-			status: 'caution'
-		},
-		{
-			id: '2',
-			name: 'Northern Arc',
-			departure: { lat: 41.5, lon: -70.9, name: 'Vineyard Haven' },
-			destination: { lat: 47.6, lon: -52.7, name: 'St. Johns' },
-			departureTime: new Date(Date.now() + 3600000),
-			arrivalTime: new Date(Date.now() + 468000000),
-			distance: 945,
-			points: [],
-			status: 'optimal'
-		}
-	];
-
-	let selectedRoute: Route | null = routes[1];
-
-	let weatherModels: WeatherModel[] = [
-		{ name: 'GFS', run: new Date(Date.now() - 7200000), hours: 384 },
-		{ name: 'ECMWF', run: new Date(Date.now() - 14400000), hours: 240 },
-		{ name: 'NAM', run: new Date(Date.now() - 3600000), hours: 84 }
-	];
+	// Route and weather model data populated from WebSocket - starts empty until real data arrives
+	let routes: Route[] = [];
+	let selectedRoute: Route | null = null;
+	let weatherModels: WeatherModel[] = [];
 
 	let polarData = {
 		boatName: 'Contest 42CS',

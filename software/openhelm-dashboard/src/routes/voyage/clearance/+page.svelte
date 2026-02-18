@@ -35,91 +35,20 @@
 		notes: string;
 	}
 
+	// Vessel and clearance data populated from WebSocket - starts with defaults until real data arrives
 	let vessel = {
-		name: 'S/V Wanderer',
-		flag: 'US',
-		registration: 'US-12345678',
-		hailingPort: 'Vineyard Haven, MA'
+		name: '',
+		flag: '',
+		registration: '',
+		hailingPort: ''
 	};
 
-	let currentCountry: Country = { code: 'US', name: 'United States', flag: '🇺🇸' };
+	let currentCountry: Country = { code: '', name: '', flag: '' };
 
-	let documents: ClearanceDocument[] = [
-		{
-			id: '1',
-			type: 'ship_papers',
-			name: 'Certificate of Documentation',
-			status: 'valid',
-			expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
-			issuedBy: 'USCG',
-			notes: ''
-		},
-		{
-			id: '2',
-			type: 'crew_list',
-			name: 'Crew List',
-			status: 'valid',
-			expiryDate: null,
-			issuedBy: 'Self',
-			notes: '4 crew members'
-		},
-		{
-			id: '3',
-			type: 'zarpe',
-			name: 'Zarpe (Departure Clearance)',
-			status: 'pending',
-			expiryDate: null,
-			issuedBy: '',
-			notes: 'Need to obtain before departure'
-		},
-		{
-			id: '4',
-			type: 'customs',
-			name: 'Customs Decal',
-			status: 'valid',
-			expiryDate: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000),
-			issuedBy: 'CBP',
-			notes: 'SVRS enrolled'
-		},
-		{
-			id: '5',
-			type: 'health',
-			name: 'Yellow Fever Certificates',
-			status: 'not_required',
-			expiryDate: null,
-			issuedBy: '',
-			notes: 'Required for some Caribbean islands'
-		}
-	];
-
-	let clearanceHistory: ClearanceEntry[] = [
-		{
-			id: '1',
-			type: 'departure',
-			port: { id: 'bvi_rtvan', name: 'Road Town', country: 'BVI', lat: 18.4167, lon: -64.6167 },
-			date: new Date(Date.now() - 172800000),
-			completed: true,
-			documents: ['zarpe', 'crew_list'],
-			notes: 'Smooth clearance, $20 overtime fee'
-		},
-		{
-			id: '2',
-			type: 'arrival',
-			port: { id: 'bvi_rtvan', name: 'Road Town', country: 'BVI', lat: 18.4167, lon: -64.6167 },
-			date: new Date(Date.now() - 604800000),
-			completed: true,
-			documents: ['customs', 'immigration'],
-			notes: 'Q flag cleared within 2 hours'
-		}
-	];
-
-	let nextPort: Port | null = {
-		id: 'ber_hamilton',
-		name: 'Hamilton',
-		country: 'Bermuda',
-		lat: 32.2949,
-		lon: -64.7830
-	};
+	// Documents and history populated from WebSocket - starts empty
+	let documents: ClearanceDocument[] = [];
+	let clearanceHistory: ClearanceEntry[] = [];
+	let nextPort: Port | null = null;
 
 	let ws: WebSocket | null = null;
 

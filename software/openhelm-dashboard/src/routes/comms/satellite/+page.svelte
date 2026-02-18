@@ -29,29 +29,20 @@
 		type: 'email' | 'sms' | 'inreach';
 	}
 
+	// Satcom state - populated from WebSocket
 	let satcom: SatcomState = {
 		provider: 'iridium',
-		deviceName: 'Iridium GO!',
-		connected: true,
-		signalStrength: 4,
-		batteryLevel: 78,
-		lastSync: new Date(Date.now() - 300000),
-		credits: 156,
-		position: { lat: 48.8566, lon: -2.3522 }
+		deviceName: '',
+		connected: false,
+		signalStrength: 0,
+		batteryLevel: 0,
+		lastSync: null,
+		credits: 0
 	};
 
-	let messages: Message[] = [
-		{ id: '1', type: 'outbound', from: 'You', to: 'Home', text: 'All well. Position 48°51N 002°21W. ETA Brest 1800 local.', timestamp: new Date(Date.now() - 3600000), status: 'delivered' },
-		{ id: '2', type: 'inbound', from: 'Home', to: 'You', text: 'Received. Weather looks good. Have a safe trip!', timestamp: new Date(Date.now() - 1800000), status: 'delivered' },
-		{ id: '3', type: 'outbound', from: 'You', to: 'Marina Brest', text: 'Request berth reservation for 45ft sailboat, arriving tonight.', timestamp: new Date(Date.now() - 600000), status: 'pending' }
-	];
-
-	let contacts: Contact[] = [
-		{ id: '1', name: 'Home', address: 'home@email.com', type: 'email' },
-		{ id: '2', name: 'Emergency Contact', address: '+1234567890', type: 'sms' },
-		{ id: '3', name: 'Marina Brest', address: 'port@brest.fr', type: 'email' },
-		{ id: '4', name: 'Sailing Buddy', address: 'INREACH123456', type: 'inreach' }
-	];
+	// Messages and contacts populated from WebSocket - starts empty until real data arrives
+	let messages: Message[] = [];
+	let contacts: Contact[] = [];
 
 	let newMessage = '';
 	let selectedContact = '';

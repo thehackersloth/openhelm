@@ -30,43 +30,21 @@
 		direction: number;
 	}
 
+	// Tide and current data populated from WebSocket - starts empty until real data arrives
 	let selectedStation: TideStation | null = null;
-	let tideStations: TideStation[] = [
-		{ id: '8447930', name: 'Woods Hole', lat: 41.5236, lon: -70.6711, distance: 2.3 },
-		{ id: '8447386', name: 'Vineyard Haven', lat: 41.4536, lon: -70.6044, distance: 0.5 },
-		{ id: '8449130', name: 'Nantucket Island', lat: 41.2853, lon: -70.0967, distance: 25.4 }
-	];
-
-	let tideEvents: TideEvent[] = [
-		{ time: new Date(Date.now() - 3600000), type: 'high', height: 1.2 },
-		{ time: new Date(Date.now() + 18000000), type: 'low', height: -0.3 },
-		{ time: new Date(Date.now() + 43200000), type: 'high', height: 1.4 },
-		{ time: new Date(Date.now() + 64800000), type: 'low', height: -0.4 },
-		{ time: new Date(Date.now() + 86400000), type: 'high', height: 1.1 }
-	];
+	let tideStations: TideStation[] = [];
+	let tideEvents: TideEvent[] = [];
 
 	let currentStation: CurrentStation | null = null;
-	let currentStations: CurrentStation[] = [
-		{ id: 'ACT4996', name: 'Woods Hole, Great Harbor', lat: 41.5217, lon: -70.6722, distance: 2.1 },
-		{ id: 'ACT4991', name: 'Vineyard Sound', lat: 41.4500, lon: -70.7000, distance: 4.8 }
-	];
+	let currentStations: CurrentStation[] = [];
+	let currentEvents: CurrentEvent[] = [];
 
-	let currentEvents: CurrentEvent[] = [
-		{ time: new Date(Date.now() - 1800000), type: 'flood', velocity: 1.8, direction: 45 },
-		{ time: new Date(Date.now() + 10800000), type: 'slack', velocity: 0, direction: 0 },
-		{ time: new Date(Date.now() + 21600000), type: 'ebb', velocity: 2.1, direction: 225 },
-		{ time: new Date(Date.now() + 32400000), type: 'slack', velocity: 0, direction: 0 },
-		{ time: new Date(Date.now() + 43200000), type: 'flood', velocity: 1.6, direction: 45 }
-	];
-
-	let currentTideHeight = 0.8;
-	let currentTideState: 'rising' | 'falling' = 'falling';
+	let currentTideHeight = 0;
+	let currentTideState: 'rising' | 'falling' = 'rising';
 
 	let ws: WebSocket | null = null;
 
 	onMount(() => {
-		selectedStation = tideStations[1];
-		currentStation = currentStations[0];
 		connectWebSocket();
 	});
 

@@ -1,31 +1,10 @@
 <script>
-	import { onMount } from 'svelte';
 	import Gauge from '$lib/components/Gauge.svelte';
-	import { signalkStore } from '$lib/stores/signalk.js';
+	import { position, speed, heading, depth, wind } from '$lib/stores/signalk.js';
 
-	// Placeholder data - will be replaced by Signal K store
-	let position = { lat: 37.8199, lon: -122.4783 };
-	let speed = 6.2;
-	let heading = 245;
-	let depth = 12.4;
-	let windSpeed = 14.5;
-	let windAngle = 42;
-	let waterTemp = 15.2;
-
-	// Simulated data updates for demo
-	onMount(() => {
-		const interval = setInterval(() => {
-			speed = Math.max(0, speed + (Math.random() - 0.5) * 0.4);
-			heading = (heading + (Math.random() - 0.5) * 2 + 360) % 360;
-			depth = Math.max(1, depth + (Math.random() - 0.5) * 0.2);
-			windSpeed = Math.max(0, windSpeed + (Math.random() - 0.5) * 0.5);
-			windAngle = (windAngle + (Math.random() - 0.5) * 3 + 360) % 360;
-		}, 1000);
-
-		return () => clearInterval(interval);
-	});
-
+	// Format coordinate for display
 	function formatCoord(value, type) {
+		if (value === null || value === undefined) return '---';
 		const abs = Math.abs(value);
 		const deg = Math.floor(abs);
 		const min = ((abs - deg) * 60).toFixed(3);
@@ -34,6 +13,14 @@
 			: (value >= 0 ? 'E' : 'W');
 		return `${deg}° ${min}' ${dir}`;
 	}
+
+	// Reactive values from stores
+	$: hasGpsFix = $position.lat !== null && $position.lon !== null;
+	$: currentSpeed = $speed.sog ?? 0;
+	$: currentHeading = $heading.cog ?? 0;
+	$: currentDepth = $depth.below ?? 0;
+	$: currentWindSpeed = $wind.speedApparent ?? 0;
+	$: currentWindAngle = $wind.angleApparent ?? 0;
 </script>
 
 <svelte:head>
@@ -53,18 +40,18 @@
 		<div class="card-header">
 			<h2 class="card-title">Position</h2>
 			<span class="gps-status">
-				<span class="status-indicator status-online"></span>
-				GPS Fixed
+				<span class="status-indicator" class:status-online={hasGpsFix} class:status-offline={!hasGpsFix}></span>
+				{hasGpsFix ? 'GPS Fixed' : 'No Fix'}
 			</span>
 		</div>
 		<div class="position-grid">
 			<div class="coord">
 				<span class="value-label">Latitude</span>
-				<span class="value-display coord-value">{formatCoord(position.lat, 'lat')}</span>
+				<span class="value-display coord-value">{formatCoord($position.lat, 'lat')}</span>
 			</div>
 			<div class="coord">
 				<span class="value-label">Longitude</span>
-				<span class="value-display coord-value">{formatCoord(position.lon, 'lon')}</span>
+				<span class="value-display coord-value">{formatCoord($position.lon, 'lon')}</span>
 			</div>
 		</div>
 	</section>
@@ -76,7 +63,7 @@
 				<h2 class="card-title">Speed</h2>
 			</div>
 			<Gauge
-				value={speed}
+				value={currentSpeed}
 				max={20}
 				unit="kts"
 				label="SOG"
@@ -88,7 +75,7 @@
 				<h2 class="card-title">Heading</h2>
 			</div>
 			<Gauge
-				value={heading}
+				value={currentHeading}
 				max={360}
 				unit="°"
 				label="COG"
@@ -107,7 +94,7 @@
 			</div>
 			<div class="status-info">
 				<span class="value-label">Depth</span>
-				<span class="value-display small">{depth.toFixed(1)}<span class="value-unit">m</span></span>
+				<span class="value-display small">{currentDepth > 0 ? currentDepth.toFixed(1) : '---'}<span class="value-unit">{currentDepth > 0 ? 'm' : ''}</span></span>
 			</div>
 		</section>
 
@@ -119,8 +106,8 @@
 			</div>
 			<div class="status-info">
 				<span class="value-label">Wind</span>
-				<span class="value-display small">{windSpeed.toFixed(1)}<span class="value-unit">kts</span></span>
-				<span class="status-sub">{windAngle.toFixed(0)}° apparent</span>
+				<span class="value-display small">{currentWindSpeed > 0 ? currentWindSpeed.toFixed(1) : '---'}<span class="value-unit">{currentWindSpeed > 0 ? 'kts' : ''}</span></span>
+				<span class="status-sub">{currentWindAngle > 0 ? `${currentWindAngle.toFixed(0)}° apparent` : 'No data'}</span>
 			</div>
 		</section>
 
@@ -132,7 +119,7 @@
 			</div>
 			<div class="status-info">
 				<span class="value-label">Water Temp</span>
-				<span class="value-display small">{waterTemp.toFixed(1)}<span class="value-unit">°C</span></span>
+				<span class="value-display small">---<span class="value-unit"></span></span>
 			</div>
 		</section>
 
@@ -158,19 +145,19 @@
 		</div>
 		<div class="system-grid">
 			<div class="system-item">
-				<span class="status-indicator status-online"></span>
+				<span class="status-indicator status-unknown"></span>
 				<span class="system-name">Nav Node</span>
 			</div>
 			<div class="system-item">
-				<span class="status-indicator status-online"></span>
+				<span class="status-indicator status-unknown"></span>
 				<span class="system-name">Net Node</span>
 			</div>
 			<div class="system-item">
-				<span class="status-indicator status-online"></span>
+				<span class="status-indicator status-unknown"></span>
 				<span class="system-name">NAS Node</span>
 			</div>
 			<div class="system-item">
-				<span class="status-indicator status-warning"></span>
+				<span class="status-indicator status-unknown"></span>
 				<span class="system-name">AI Node</span>
 			</div>
 		</div>

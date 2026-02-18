@@ -24,38 +24,21 @@
 		acknowledged: boolean;
 	}
 
+	// Initial state - will be populated by WebSocket when radio is connected
 	let radio: RadioState = {
-		connected: true,
+		connected: false,
 		frequency: 156.800,
 		channel: 16,
 		channelName: 'DISTRESS/SAFETY',
-		mode: 'rx',
+		mode: 'standby',
 		squelch: 3,
 		power: 'high',
-		dscEnabled: true,
-		mmsi: '123456789'
+		dscEnabled: false,
+		mmsi: ''
 	};
 
-	let dscMessages: DscMessage[] = [
-		{
-			id: '1',
-			timestamp: new Date(Date.now() - 3600000),
-			type: 'safety',
-			from: 'Coast Guard',
-			mmsi: '003669999',
-			message: 'Weather warning: Gale force winds expected',
-			acknowledged: true
-		},
-		{
-			id: '2',
-			timestamp: new Date(Date.now() - 7200000),
-			type: 'routine',
-			from: 'Marina Office',
-			mmsi: '003660001',
-			message: 'Slip assignment confirmation',
-			acknowledged: true
-		}
-	];
+	// DSC messages - populated from WebSocket only
+	let dscMessages: DscMessage[] = [];
 
 	const channels = [
 		{ num: '16', name: 'DISTRESS/SAFETY', freq: 156.800 },

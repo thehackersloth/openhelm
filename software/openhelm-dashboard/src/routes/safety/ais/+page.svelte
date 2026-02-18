@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { aisTargets, position } from '$lib/stores/signalk.js';
 
 	interface AISTarget {
 		mmsi: string;
@@ -30,131 +31,78 @@
 	let cpaThreshold = 0.5; // nautical miles
 	let tcpaThreshold = 10; // minutes
 
-	// Simulated AIS targets
-	const mockTargets: AISTarget[] = [
-		{
-			mmsi: '211234567',
-			name: 'CONTAINER KING',
-			callsign: 'DFGH2',
-			type: 'Cargo',
-			typeCode: 70,
-			lat: 47.6205,
-			lon: -122.3493,
-			cog: 245,
-			sog: 12.5,
-			heading: 243,
-			destination: 'SEATTLE',
-			eta: '2024-01-20 14:00',
-			distance: 2.4,
-			bearing: 45,
-			cpa: 0.8,
-			tcpa: 12,
-			status: 'Under way using engine',
-			lastUpdate: Date.now() - 30000
-		},
-		{
-			mmsi: '244123456',
-			name: 'OCEAN BREEZE',
-			callsign: 'PBCD1',
-			type: 'Tanker',
-			typeCode: 80,
-			lat: 47.6105,
-			lon: -122.3593,
-			cog: 180,
-			sog: 8.2,
-			heading: 178,
-			destination: 'PORTLAND',
-			eta: '2024-01-21 08:00',
-			distance: 3.8,
-			bearing: 120,
-			cpa: 1.2,
-			tcpa: 18,
-			status: 'Under way using engine',
-			lastUpdate: Date.now() - 45000
-		},
-		{
-			mmsi: '366789012',
-			name: 'FISHING STAR',
-			callsign: 'WDF4521',
-			type: 'Fishing',
-			typeCode: 30,
-			lat: 47.6305,
-			lon: -122.3293,
-			cog: 90,
-			sog: 4.5,
-			heading: 88,
-			destination: '',
-			eta: '',
-			distance: 0.8,
-			bearing: 280,
-			cpa: 0.3,
-			tcpa: 5,
-			status: 'Engaged in fishing',
-			lastUpdate: Date.now() - 15000
-		},
-		{
-			mmsi: '338456789',
-			name: 'PILOT BOAT 7',
-			callsign: 'WYK7788',
-			type: 'Pilot vessel',
-			typeCode: 50,
-			lat: 47.6150,
-			lon: -122.3450,
-			cog: 320,
-			sog: 18.5,
-			heading: 318,
-			destination: 'SEATTLE PILOT',
-			eta: '',
-			distance: 1.2,
-			bearing: 350,
-			cpa: 0.2,
-			tcpa: 3,
-			status: 'Under way using engine',
-			lastUpdate: Date.now() - 10000
-		},
-		{
-			mmsi: '269012345',
-			name: 'PLEASURE SEEKER',
-			callsign: 'HB9XYZ',
-			type: 'Sailing',
-			typeCode: 36,
-			lat: 47.6250,
-			lon: -122.3550,
-			cog: 135,
-			sog: 5.8,
-			heading: 140,
-			destination: 'BAINBRIDGE',
-			eta: '',
-			distance: 1.5,
-			bearing: 60,
-			cpa: 0.6,
-			tcpa: 8,
-			status: 'Under way sailing',
-			lastUpdate: Date.now() - 20000
-		}
-	];
+	// Calculate distance between two points in nautical miles
+	function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+		const R = 3440.065; // Earth radius in nautical miles
+		const dLat = (lat2 - lat1) * Math.PI / 180;
+		const dLon = (lon2 - lon1) * Math.PI / 180;
+		const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+			Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+			Math.sin(dLon/2) * Math.sin(dLon/2);
+		const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+		return R * c;
+	}
 
-	let updateInterval: ReturnType<typeof setInterval>;
+	// Calculate bearing from point 1 to point 2
+	function calculateBearing(lat1: number, lon1: number, lat2: number, lon2: number): number {
+		const dLon = (lon2 - lon1) * Math.PI / 180;
+		const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
+		const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
+			Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLon);
+		return ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+	}
 
-	onMount(() => {
-		targets = mockTargets;
+	// Get vessel type from ship type code
+	function getVesselType(shipType: number | undefined): { type: string; typeCode: number } {
+		const code = shipType || 0;
+		if (code >= 70 && code <= 79) return { type: 'Cargo', typeCode: code };
+		if (code >= 80 && code <= 89) return { type: 'Tanker', typeCode: code };
+		if (code >= 30 && code <= 39) return { type: 'Fishing', typeCode: code };
+		if (code >= 50 && code <= 59) return { type: 'Pilot vessel', typeCode: code };
+		if (code === 36 || code === 37) return { type: 'Sailing', typeCode: code };
+		if (code >= 60 && code <= 69) return { type: 'Passenger', typeCode: code };
+		return { type: 'Vessel', typeCode: code };
+	}
 
-		// Simulate real-time updates
-		updateInterval = setInterval(() => {
-			targets = targets.map(target => ({
-				...target,
-				cog: target.cog + (Math.random() - 0.5) * 2,
-				sog: Math.max(0, target.sog + (Math.random() - 0.5) * 0.5),
-				distance: Math.max(0.1, target.distance + (Math.random() - 0.5) * 0.1),
-				lastUpdate: Date.now() - Math.floor(Math.random() * 60000)
-			}));
-		}, 5000);
+	// Subscribe to AIS targets from Signal K
+	const unsubscribe = aisTargets.subscribe(targetsMap => {
+		const ownLat = $position.lat || 0;
+		const ownLon = $position.lon || 0;
+
+		targets = Array.from(targetsMap.values()).map(t => {
+			const { type, typeCode } = getVesselType(t.shipType);
+			const distance = (t.lat && t.lon && ownLat && ownLon)
+				? calculateDistance(ownLat, ownLon, t.lat, t.lon)
+				: 0;
+			const bearing = (t.lat && t.lon && ownLat && ownLon)
+				? calculateBearing(ownLat, ownLon, t.lat, t.lon)
+				: 0;
+
+			return {
+				mmsi: t.mmsi || 'Unknown',
+				name: t.name || `MMSI ${t.mmsi}`,
+				callsign: t.callsign || '',
+				type,
+				typeCode,
+				lat: t.lat || 0,
+				lon: t.lon || 0,
+				cog: t.cog || 0,
+				sog: t.sog || 0,
+				heading: t.heading || t.cog || 0,
+				destination: t.destination || '',
+				eta: t.eta || '',
+				distance,
+				bearing,
+				cpa: t.cpa || distance * 0.5, // Estimate if not available
+				tcpa: t.tcpa || (distance / Math.max(t.sog || 1, 0.1)) * 60, // Estimate in minutes
+				status: t.navStatus || 'Under way',
+				lastUpdate: t.lastUpdate?.getTime() || Date.now()
+			};
+		});
 	});
 
 	onDestroy(() => {
-		if (updateInterval) {
-			clearInterval(updateInterval);
-		}
+		unsubscribe();
 	});
 
 	function getVesselTypeIcon(typeCode: number): string {

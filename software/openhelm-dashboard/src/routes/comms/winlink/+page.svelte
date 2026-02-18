@@ -32,58 +32,21 @@
 		lastHeard: Date;
 	}
 
+	// Winlink state - populated from WebSocket
 	let winlink: WinlinkState = {
 		connected: false,
-		callsign: 'WA1ABC',
-		grid: 'FN42',
-		lastCheck: new Date(Date.now() - 7200000),
-		pendingOutbound: 2,
+		callsign: '',
+		grid: '',
+		lastCheck: null,
+		pendingOutbound: 0,
 		gateway: null,
 		frequency: null,
 		mode: 'idle'
 	};
 
-	let emails: Email[] = [
-		{
-			id: '1',
-			type: 'inbound',
-			from: 'weather@noaa.gov',
-			to: 'WA1ABC@winlink.org',
-			subject: 'Offshore Forecast - Western Atlantic',
-			body: 'OFFSHORE WATERS FORECAST...',
-			timestamp: new Date(Date.now() - 3600000),
-			status: 'delivered',
-			attachments: []
-		},
-		{
-			id: '2',
-			type: 'outbound',
-			from: 'WA1ABC@winlink.org',
-			to: 'home@email.com',
-			subject: 'Position Report - Day 5',
-			body: 'All well aboard. Position 42°15N 065°30W...',
-			timestamp: new Date(Date.now() - 1800000),
-			status: 'pending',
-			attachments: []
-		},
-		{
-			id: '3',
-			type: 'outbound',
-			from: 'WA1ABC@winlink.org',
-			to: 'query@saildocs.com',
-			subject: 'send GFS:42N,65W|5,5|0,6..72|WIND,WAVES',
-			body: '',
-			timestamp: new Date(Date.now() - 600000),
-			status: 'pending',
-			attachments: []
-		}
-	];
-
-	let gateways: Gateway[] = [
-		{ callsign: 'WL2K-1', frequency: 14.105, mode: 'VARA', distance: 245, lastHeard: new Date(Date.now() - 300000) },
-		{ callsign: 'WL2K-2', frequency: 7.102, mode: 'VARA', distance: 380, lastHeard: new Date(Date.now() - 600000) },
-		{ callsign: 'WL2K-3', frequency: 3.596, mode: 'ARDOP', distance: 520, lastHeard: new Date(Date.now() - 1200000) }
-	];
+	// Email and gateway data populated from WebSocket - starts empty until real data arrives
+	let emails: Email[] = [];
+	let gateways: Gateway[] = [];
 
 	let newEmail = { to: '', subject: '', body: '' };
 	let selectedEmail: Email | null = null;

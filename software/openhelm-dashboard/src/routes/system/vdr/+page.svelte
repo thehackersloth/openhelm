@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { position, depth, wind, heading, speed, aisTargets } from '$lib/stores/signalk.js';
 
 	interface RecordingSession {
 		id: string;
@@ -21,79 +22,136 @@
 		lastUpdate: number;
 	}
 
-	let isRecording = true;
-	let recordingDuration = '02:34:56';
-	let storageUsed = 45.2;
+	let isRecording = false;
+	let recordingStartTime: Date | null = null;
+	let recordingDuration = '00:00:00';
+	let storageUsed = 0;
 	let storageTotal = 128;
-	let dataRate = 2.4; // KB/s
+	let dataRate = 0; // KB/s
 
-	let sessions: RecordingSession[] = [
-		{
-			id: 'rec-001',
-			startTime: '2024-01-18 06:00:00',
-			endTime: '2024-01-18 18:30:00',
-			duration: '12:30:00',
-			size: '1.2 GB',
-			dataPoints: 4500000,
-			status: 'completed'
-		},
-		{
-			id: 'rec-002',
-			startTime: '2024-01-17 08:15:00',
-			endTime: '2024-01-17 16:45:00',
-			duration: '08:30:00',
-			size: '856 MB',
-			dataPoints: 3060000,
-			status: 'archived'
-		},
-		{
-			id: 'rec-003',
-			startTime: '2024-01-16 07:00:00',
-			endTime: '2024-01-16 19:00:00',
-			duration: '12:00:00',
-			size: '1.1 GB',
-			dataPoints: 4320000,
-			status: 'archived'
-		}
-	];
+	let sessions: RecordingSession[] = [];
 
-	let dataChannels: DataChannel[] = [
-		{ id: 'gps', name: 'GPS Position', source: 'GPSD', rate: '1 Hz', status: 'active', lastValue: '47.6205°N, 122.3493°W', lastUpdate: Date.now() - 500 },
-		{ id: 'depth', name: 'Depth', source: 'NMEA 2000', rate: '2 Hz', status: 'active', lastValue: '42.5 m', lastUpdate: Date.now() - 250 },
-		{ id: 'wind', name: 'Wind', source: 'Signal K', rate: '1 Hz', status: 'active', lastValue: '12.4 kts @ 045°', lastUpdate: Date.now() - 800 },
-		{ id: 'heading', name: 'Heading', source: 'NMEA 2000', rate: '10 Hz', status: 'active', lastValue: '245°T', lastUpdate: Date.now() - 100 },
-		{ id: 'speed', name: 'Speed', source: 'Signal K', rate: '1 Hz', status: 'active', lastValue: '6.8 kts', lastUpdate: Date.now() - 600 },
-		{ id: 'ais', name: 'AIS Messages', source: 'VHF AIS', rate: 'Variable', status: 'active', lastValue: '12 targets', lastUpdate: Date.now() - 2000 },
-		{ id: 'engine', name: 'Engine Data', source: 'NMEA 2000', rate: '0.5 Hz', status: 'active', lastValue: '2400 RPM', lastUpdate: Date.now() - 1500 },
-		{ id: 'tanks', name: 'Tank Levels', source: 'Signal K', rate: '0.1 Hz', status: 'active', lastValue: 'Fuel: 78%', lastUpdate: Date.now() - 5000 },
-		{ id: 'radar', name: 'Radar Tracks', source: 'Radar', rate: '0.5 Hz', status: 'inactive', lastValue: 'N/A', lastUpdate: 0 },
-		{ id: 'audio', name: 'VHF Audio', source: 'VHF Radio', rate: '8 kHz', status: 'error', lastValue: 'No signal', lastUpdate: Date.now() - 30000 }
-	];
+	let dataChannels: DataChannel[] = [];
 
 	let selectedSession: RecordingSession | null = null;
 	let updateInterval: ReturnType<typeof setInterval>;
 
+	// Subscribe to Signal K stores and update data channels
+	function updateDataChannels() {
+		const now = Date.now();
+		dataChannels = [
+			{
+				id: 'gps',
+				name: 'GPS Position',
+				source: 'Signal K',
+				rate: '1 Hz',
+				status: $position.lat !== null ? 'active' : 'inactive',
+				lastValue: $position.lat !== null ? `${$position.lat.toFixed(4)}°N, ${Math.abs($position.lon || 0).toFixed(4)}°W` : 'No fix',
+				lastUpdate: $position.timestamp?.getTime() || 0
+			},
+			{
+				id: 'depth',
+				name: 'Depth',
+				source: 'Signal K',
+				rate: '2 Hz',
+				status: $depth.below !== null ? 'active' : 'inactive',
+				lastValue: $depth.below !== null ? `${$depth.below.toFixed(1)} m` : 'No data',
+				lastUpdate: $depth.timestamp?.getTime() || 0
+			},
+			{
+				id: 'wind',
+				name: 'Wind',
+				source: 'Signal K',
+				rate: '1 Hz',
+				status: $wind.speed !== null ? 'active' : 'inactive',
+				lastValue: $wind.speed !== null ? `${$wind.speed.toFixed(1)} kts @ ${Math.round($wind.angle || 0)}°` : 'No data',
+				lastUpdate: $wind.timestamp?.getTime() || 0
+			},
+			{
+				id: 'heading',
+				name: 'Heading',
+				source: 'Signal K',
+				rate: '10 Hz',
+				status: ($heading.magnetic !== null || $heading.true !== null) ? 'active' : 'inactive',
+				lastValue: ($heading.magnetic ?? $heading.true) !== null ? `${Math.round($heading.magnetic ?? $heading.true ?? 0)}°T` : 'No data',
+				lastUpdate: $heading.timestamp?.getTime() || 0
+			},
+			{
+				id: 'speed',
+				name: 'Speed',
+				source: 'Signal K',
+				rate: '1 Hz',
+				status: $speed.sog !== null ? 'active' : 'inactive',
+				lastValue: $speed.sog !== null ? `${$speed.sog.toFixed(1)} kts` : 'No data',
+				lastUpdate: $speed.timestamp?.getTime() || 0
+			},
+			{
+				id: 'ais',
+				name: 'AIS Messages',
+				source: 'Signal K',
+				rate: 'Variable',
+				status: $aisTargets.size > 0 ? 'active' : 'inactive',
+				lastValue: `${$aisTargets.size} targets`,
+				lastUpdate: now
+			},
+			{
+				id: 'engine',
+				name: 'Engine Data',
+				source: 'NMEA 2000',
+				rate: '0.5 Hz',
+				status: 'inactive',
+				lastValue: 'Not connected',
+				lastUpdate: 0
+			},
+			{
+				id: 'tanks',
+				name: 'Tank Levels',
+				source: 'Signal K',
+				rate: '0.1 Hz',
+				status: 'inactive',
+				lastValue: 'Not connected',
+				lastUpdate: 0
+			},
+			{
+				id: 'radar',
+				name: 'Radar Tracks',
+				source: 'Radar',
+				rate: '0.5 Hz',
+				status: 'inactive',
+				lastValue: 'Not connected',
+				lastUpdate: 0
+			},
+			{
+				id: 'audio',
+				name: 'VHF Audio',
+				source: 'VHF Radio',
+				rate: '8 kHz',
+				status: 'inactive',
+				lastValue: 'Not connected',
+				lastUpdate: 0
+			}
+		];
+	}
+
 	onMount(() => {
+		updateDataChannels();
+
 		updateInterval = setInterval(() => {
 			// Update recording duration
-			if (isRecording) {
-				const parts = recordingDuration.split(':').map(Number);
-				let seconds = parts[0] * 3600 + parts[1] * 60 + parts[2] + 1;
-				const hours = Math.floor(seconds / 3600);
-				const minutes = Math.floor((seconds % 3600) / 60);
-				const secs = seconds % 60;
+			if (isRecording && recordingStartTime) {
+				const elapsed = Math.floor((Date.now() - recordingStartTime.getTime()) / 1000);
+				const hours = Math.floor(elapsed / 3600);
+				const minutes = Math.floor((elapsed % 3600) / 60);
+				const secs = elapsed % 60;
 				recordingDuration = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+				// Calculate data rate based on active channels
+				dataRate = activeChannels * 0.3;
+				storageUsed = Math.min(storageTotal, storageUsed + (dataRate / 1024) * 0.001);
 			}
 
-			// Update data channels
-			dataChannels = dataChannels.map(ch => ({
-				...ch,
-				lastUpdate: ch.status === 'active' ? Date.now() - Math.floor(Math.random() * 2000) : ch.lastUpdate
-			}));
-
-			// Update storage
-			storageUsed = Math.min(storageTotal, storageUsed + 0.001);
-			dataRate = 2.0 + Math.random() * 1.0;
+			// Update data channels from Signal K
+			updateDataChannels();
 		}, 1000);
 	});
 
@@ -104,7 +162,32 @@
 	});
 
 	function toggleRecording() {
-		isRecording = !isRecording;
+		if (!isRecording) {
+			// Start recording
+			isRecording = true;
+			recordingStartTime = new Date();
+			recordingDuration = '00:00:00';
+		} else {
+			// Stop recording - save session
+			isRecording = false;
+			if (recordingStartTime) {
+				const endTime = new Date();
+				const elapsed = Math.floor((endTime.getTime() - recordingStartTime.getTime()) / 1000);
+				const sessionId = `rec-${String(sessions.length + 1).padStart(3, '0')}`;
+
+				sessions = [{
+					id: sessionId,
+					startTime: recordingStartTime.toISOString().replace('T', ' ').slice(0, 19),
+					endTime: endTime.toISOString().replace('T', ' ').slice(0, 19),
+					duration: recordingDuration,
+					size: `${(storageUsed * 10).toFixed(1)} MB`,
+					dataPoints: elapsed * activeChannels * 2,
+					status: 'completed'
+				}, ...sessions];
+
+				recordingStartTime = null;
+			}
+		}
 	}
 
 	function formatTime(timestamp: number): string {
